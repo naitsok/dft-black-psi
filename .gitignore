@@ -10,6 +10,7 @@ __pycache__/
 *.dat
 *.cif
 *.txt
+data/
 
 # C extensions
 *.so
