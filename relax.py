@@ -19,7 +19,10 @@ k = 8
 ecut = 600
 nbands = 12 # more bands needed for G0W0 calculation beyond valence-conduction bands(?)
 sc_size = 3
-base_name = f"si.bulk.na.sub.sc{sc_size}." # .na.substitute."
+base_path = f"/scratch/project_2016203/si.bulk.na.sub.sc{sc_size}"
+
+if not os.path.exists(base_path):
+    os.mkdir(base_path)
 
 accurate_params = {
     "xc": "PBE",
@@ -35,13 +38,13 @@ accurate_params = {
                     "width": 0.05},
     "mixer": {"method": "fullspin",
               "backend": "pulay"},
-    "txt": base_name + "txt",
+    "txt": base_path + ".txt",
 }
 d3 = False
 fixcell = False
 fmax = 0.01
 
-atoms = read(base_name + "cif")
+atoms = read(base_path + ".cif")
 atoms.rattle(0.005)
 
 calc_dft = GPAW(**accurate_params)
@@ -68,15 +71,15 @@ else:
 
 # setup optimizer
 # specify logfile and trajectory file names
-opt = BFGS(opt_conf, logfile=base_name + "log", trajectory=base_name + "traj")
+opt = BFGS(opt_conf, logfile=base_path + ".log", trajectory=base_path + ".traj")
 # run the optimization until forces are smaller than fmax
 opt.run(fmax=fmax)
 
 e = atoms.get_potential_energy()
 e_per_atom = e / len(atoms)
 
-calc.write(base_name + "gpw", mode="all")
+calc.write(base_path + ".gpw", mode="all")
 
-with paropen(base_name + "dat", "w") as f:
+with paropen(base_path + ".dat", "w") as f:
     parprint(f"Total potential energy: {e} eV.", file=f)
     parprint(f"Total potential energy per atom in supercell: {e_per_atom} eV.", file=f)
