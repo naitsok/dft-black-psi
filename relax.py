@@ -1,19 +1,16 @@
-import numpy as np
-import os
-import shutil
-
-from ase.build import bulk
-from ase.cli.band_structure import read_band_structure
 from ase.filters import FrechetCellFilter
 from ase.io import read
 from ase.optimize import BFGS
 from ase.parallel import parprint, paropen
-from ase.visualize import view
 
 # from gpaw.response.g0w0 import G0W0
-from gpaw import GPAW, PW, FermiDirac, restart
+from gpaw import GPAW, PW, FermiDirac, Mixer
 
-from prepare_cif import NaType
+
+class NaType:
+    INTERSTITIAL_TETRAHEDRAL = "na.int.tetra."
+    SUBSTITUTIONAL = "na.sub."
+    BULKSi = ""
 
 
 na_type = NaType.BULKSi
@@ -25,30 +22,32 @@ sc_size = 3
 base_path = f"/scratch/project_2016203/si.bulk.{na_type}sc{sc_size}/"
 # base_path = f"./data/si.bulk.{na_type}sc{sc_size}/"
 
-accurate_params = {
-    "xc": "PBE",
-    "basis": "dzp",
-    "mode": {"name": "pw",
-             "ecut": ecut},
-    "kpts": {"size": [k, k, k],
-             "gamma": True},
-    # "nbands": nbands,
-    "convergence": {"density": 1e-6,
-                    "forces": 1e-4},
-    "occupations": {"name": "fermi-dirac",
-                    "width": 0.05},
-    "mixer": {"method": "fullspin",
-              "backend": "pulay"},
-    "txt": base_path + "relax_calc.txt",
-}
+mixer = Mixer(beta=0.15,
+              nmaxold=5,
+              weight=50.0,
+              # spin="fullspin",
+              backend="pulay")
+# accurate parameters for relaxation
+calc_dft = GPAW(mode=PW(ecut),
+                kpts={"size": (k, k, k),
+                      "gamma": True},
+                # nbands=nbands,
+                xc="PBE",
+                basis="dzp",
+                occupations=FermiDirac(0.05),
+                mixer=mixer,
+                convergence={"density": 1e-6,
+                             "forces": 1e-4},
+                parallel={'kpt': k, 'domain': 4},
+                txt=base_path + "relax_calc.txt",
+                )
+
 d3 = False
 fixcell = False
 fmax = 0.005
 
 atoms = read(base_path + "atoms.cif")
 atoms.rattle(0.005)
-
-calc_dft = GPAW(**accurate_params)
 # magnetize atoms
 atoms.set_initial_magnetic_moments(len(atoms) * [1])
 # optionally include van der Waals DFT-D3
