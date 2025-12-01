@@ -13,16 +13,17 @@ from ase.visualize import view
 # from gpaw.response.g0w0 import G0W0
 from gpaw import GPAW, PW, FermiDirac, restart
 
+from prepare_cif import NaType
 
+
+na_type = NaType.BULKSi
 a0 = 5.431
 k = 8
 ecut = 600
 nbands = 12 # more bands needed for G0W0 calculation beyond valence-conduction bands(?)
 sc_size = 3
-base_path = f"/scratch/project_2016203/si.bulk.na.sub.sc{sc_size}/"
-
-if not os.path.exists(base_path):
-    os.mkdir(base_path)
+base_path = f"/scratch/project_2016203/si.bulk.{na_type}sc{sc_size}/"
+# base_path = f"./data/si.bulk.{na_type}sc{sc_size}/"
 
 accurate_params = {
     "xc": "PBE",
@@ -42,7 +43,7 @@ accurate_params = {
 }
 d3 = False
 fixcell = False
-fmax = 0.01
+fmax = 0.005
 
 atoms = read(base_path + "atoms.cif")
 atoms.rattle(0.005)
