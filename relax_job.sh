@@ -4,7 +4,7 @@
 #SBATCH --nodes=2
 #SBATCH --ntasks-per-node=32
 #SBATCH --cpus-per-task=4
-#SBATCH --account=2016203
+#SBATCH --account=project_2016203
 ##SBATCH --mail-type=END #uncomment to get mail
 
 # this script runs a 256 core (2 full nodes) gpaw job, using hybrid
@@ -16,7 +16,7 @@
 # Note: only the modules with "-omp" ending supports OpenMP
 # (default version in Mahti is OpenMP enabled)
 
-module load gpaw/22.8.0-omp
+module load gpaw/25.7.0-omp
 
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
