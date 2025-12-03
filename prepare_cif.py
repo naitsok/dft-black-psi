@@ -12,17 +12,17 @@ class NaType:
     BULKSi = ""
 
 
-na_type = NaType.BULKSi
+na_type = NaType.INTERSTITIAL_TETRAHEDRAL
 a0 = 5.431
 sc_size = 3
 
 
-base_path = f"./data/si.bulk.{na_type}sc{sc_size}/"
+base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
 
 if not os.path.exists(base_path):
     os.mkdir(base_path)
     
-atoms = bulk('Si', 'diamond', a=a0)
+atoms = bulk('Si', 'diamond', a=a0, cubic=True)
 atoms = atoms.repeat((sc_size, sc_size, sc_size))
 print("Number of Si atoms in supercell:", len(atoms))
 print("Si supercell size: ", atoms.get_cell())
