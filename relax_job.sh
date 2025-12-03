@@ -1,13 +1,13 @@
 #!/bin/bash -l
-#SBATCH --time=20:00:00
+#SBATCH --time=72:00:00
 #SBATCH --partition=medium
-#SBATCH --nodes=2
+#SBATCH --nodes=10
 #SBATCH --ntasks-per-node=32
 #SBATCH --cpus-per-task=4
 #SBATCH --account=project_2016203
 ##SBATCH --mail-type=END #uncomment to get mail
 
-# this script runs a 256 core (2 full nodes) gpaw job, using hybrid
+# this script runs a 1280 core (10 full nodes) gpaw job, using hybrid
 # MPI/OpenMP parallelization with 4 OpenMP threads per node,
 # requesting 20 hours time.
 # Please experiment with optimum MPI task / OpenMP thread ratio with
