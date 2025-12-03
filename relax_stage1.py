@@ -83,53 +83,11 @@ opt = BFGS(FrechetCellFilter(atoms),
 # run the optimization until forces are smaller than fmax
 opt.run(fmax=fmax, steps=200)
 
-e_stage1 = atoms.get_potential_energy()
-e_per_atom_stage1 = e_stage1 / len(atoms)
+e = atoms.get_potential_energy()
+e_per_atom = e / len(atoms)
 calc.write(base_path + "relax_stage1.gpw", mode="all")
 atoms.write(base_path + "relax_atoms_stage1.cif")
 
-# ---------- Stage 2: fine relaxation ----------
-from gpaw import restart
-fmax = 0.015  # eV/Angstrom
-atoms, calc_restart = restart(base_path + "relax_stage1.gpw")
-calc_dft = GPAW(mode=PW(ecut),
-                kpts=(k, k, k),
-                xc="PBE",
-                basis="dzp",
-                occupations=FermiDirac(0.01),
-                mixer=mixer,
-                spinpol=True,
-                convergence={'energy': 1e-6},
-                parallel={'domain': 4},
-                txt=base_path + "relax_calc_stage2.txt",
-                )
-
-# optionally include van der Waals DFT-D3
-if d3:
-    from ase.calculators.dftd3 import DFTD3
-    calc = DFTD3(dft=calc_dft)
-else:
-    calc = calc_dft
-
-# set calculator
-atoms.calc = calc
-
-# setup optimizer
-# specify logfile and trajectory file names
-opt = BFGS(FrechetCellFilter(atoms),
-           logfile=base_path + "relax_stage2.log",
-           trajectory=base_path + "relax_stage2.traj")
-# run the optimization until forces are smaller than fmax
-opt.run(fmax=fmax, steps=300)
-
-e_stage2 = atoms.get_potential_energy()
-e_per_atom_stage2 = e_stage2 / len(atoms)
-
-calc.write(base_path + "relax_stage2.gpw", mode="all")
-atoms.write(base_path + "relax_atoms_stage2.cif")
-
-with paropen(base_path + "relax_energy.dat", "w") as f:
-    parprint(f"Total potential energy stage 1: {e_stage1} eV.", file=f)
-    parprint(f"Total potential energy stage 1 per atom in supercell: {e_per_atom_stage1} eV.", file=f)
-    parprint(f"Total potential energy stage 2: {e_stage2} eV.", file=f)
-    parprint(f"Total potential energy stage 2 per atom in supercell: {e_per_atom_stage2} eV.", file=f)
+with paropen(base_path + "relax_energy_stage1.dat", "w") as f:
+    parprint(f"Total potential energy: {e} eV.", file=f)
+    parprint(f"Total potential energy per atom in supercell: {e_per_atom} eV.", file=f)

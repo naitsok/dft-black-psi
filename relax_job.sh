@@ -1,5 +1,5 @@
 #!/bin/bash -l
-#SBATCH --time=72:00:00
+#SBATCH --time=48:00:00
 #SBATCH --partition=medium
 #SBATCH --nodes=10
 #SBATCH --ntasks-per-node=32
@@ -20,4 +20,4 @@ module load gpaw/25.7.0-omp
 
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
-srun gpaw-python /projappl/project_2016203/dft-black-psi/relax.py
+srun gpaw-python /projappl/project_2016203/dft-black-psi/relax_stage1.py
