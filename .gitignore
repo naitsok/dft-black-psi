@@ -12,6 +12,10 @@ __pycache__/
 *.txt
 data/
 
+# Slurm files
+slurm-*.out
+slurm-*.err
+
 # C extensions
 *.so
 

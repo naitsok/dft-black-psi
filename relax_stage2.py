@@ -43,7 +43,7 @@ calc_dft = GPAW(mode=PW(ecut),
                 mixer=mixer,
                 spinpol=True,
                 convergence={'energy': 1e-6},
-                parallel={'domain': 4},
+                # parallel={'domain': 4},
                 txt=base_path + "relax_calc_stage2.txt",
                 )
 
