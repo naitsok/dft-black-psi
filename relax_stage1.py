@@ -3,8 +3,8 @@ from ase.io import read
 from ase.optimize import BFGS
 from ase.parallel import parprint, paropen
 
-# from gpaw.response.g0w0 import G0W0
-from gpaw import GPAW, PW, FermiDirac, Mixer
+from gpaw import PW, FermiDirac, Mixer, GPAW
+# from gpaw.new.ase_interface import GPAW # uses new GPAW
 
 
 class NaType:
@@ -50,7 +50,7 @@ calc_dft = GPAW(mode=PW(400),
                 mixer=mixer,
                 spinpol=True,
                 convergence={'energy': 1e-6},
-                parallel={'domain': 4},
+                # parallel={'domain': 4},
                 txt=base_path + "relax_calc_stage1.txt",
                 )
 
