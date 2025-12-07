@@ -30,6 +30,7 @@ calc = GPAW(mode=PW(600),
             # charge=charge,
             occupations=FermiDirac(0.01),
             convergence={'energy':1e-6},
+            parallel={'domain': 1}, # needed because otherwise error
             txt=f'{base_path}wfs_for_g0w0_q{charge}.txt')
 
 
