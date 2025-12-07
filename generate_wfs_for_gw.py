@@ -26,7 +26,7 @@ atoms = read(f'{base_path}relax_atoms_stage2.cif')
 calc = GPAW(mode=PW(600),
             xc='PBE',
             kpts=(2,2,2),
-            nbands=2500,
+            nbands=2000,
             # charge=charge,
             occupations=FermiDirac(0.01),
             convergence={'energy':1e-6},
@@ -44,9 +44,9 @@ calc.write(f'{base_path}wfs_for_g0w0_q{charge}.gpw', mode='all')
 occs = calc.get_occupation_numbers(kpt=0)
 eigs = calc.get_eigenvalues(kpt=0)
 
-with paropen(base_path + "occupation_numbers.dat", "w") as f:
+with paropen(base_path + f"occupation_numbers_q{charge}.dat", "w") as f:
     parprint(occs, file=f)
-with paropen(base_path + "eigenvalues.dat", "w") as f:
+with paropen(base_path + f"eigenvalues_q{charge}.dat", "w") as f:
     parprint(eigs, file=f)
 
 # Identify valence and conduction edges
@@ -56,7 +56,7 @@ cbm = min(i for i,o in enumerate(occs) if o < 0.5)
 vmin = vbm - 8
 vmax = cbm + 12
 
-with paropen(base_path + "g0w0_window.dat", "w") as f:
+with paropen(base_path + f"g0w0_window_q{charge}.dat", "w") as f:
     parprint("VBM index: ", vbm, file=f)
     parprint("CBM index: ", cbm, file=f)
     parprint("Suggested G0W0 window: bands ", vmin, "to ", vmax, file=f)
