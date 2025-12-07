@@ -1,3 +1,6 @@
+import io
+import numpy as np
+
 from ase.io import read
 from ase.parallel import parprint, paropen
 
@@ -45,9 +48,13 @@ occs = calc.get_occupation_numbers(kpt=0)
 eigs = calc.get_eigenvalues(kpt=0)
 
 with paropen(base_path + f"occupation_numbers_q{charge}.dat", "w") as f:
-    parprint(occs, file=f)
+    buf = io.StringIO()
+    np.savetxt(buf, np.array(occs))
+    parprint(buf.getvalue(), file=f)
 with paropen(base_path + f"eigenvalues_q{charge}.dat", "w") as f:
-    parprint(eigs, file=f)
+    buf = io.StringIO()
+    np.savetxt(buf, np.array(eigs))
+    parprint(buf.getvalue(), file=f)
 
 # Identify valence and conduction edges
 vbm = max(i for i,o in enumerate(occs) if o > 0.5)
