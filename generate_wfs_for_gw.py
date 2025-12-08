@@ -29,7 +29,7 @@ atoms = read(f'{base_path}relax_atoms_stage2.cif')
 calc = GPAW(mode=PW(600),
             xc='PBE',
             kpts=(2,2,2),
-            nbands=2000,
+            nbands=1500,
             # charge=charge,
             occupations=FermiDirac(0.01),
             convergence={'energy':1e-6},
