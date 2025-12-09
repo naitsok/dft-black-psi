@@ -27,7 +27,7 @@ base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
 # base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
 
 # PW DOS
-calc = GPAW(f'{base_path}relaxed_stage2.gpw')
+calc = GPAW(f'{base_path}relax_stage2.gpw')
 
 e, dos = calc.get_dos(calc, npts=3001, width=0.1)
 e_f = calc.get_fermi_level()

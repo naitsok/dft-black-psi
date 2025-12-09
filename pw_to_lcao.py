@@ -24,7 +24,7 @@ base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
 # base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
 
 # Load converged PW ground-state calculation
-calc = GPAW(f'{base_path}relaxed_stage2.gpw')
+calc = GPAW(f'{base_path}relax_stage2.gpw')
 
 
 # Switch to LCAO mode, keeping the density fixed
