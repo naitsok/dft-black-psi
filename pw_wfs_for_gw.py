@@ -26,7 +26,7 @@ base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
 # base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
 atoms = read(f'{base_path}relax_atoms_stage2.cif')
 
-calc = GPAW(mode=PW(600),
+calc = GPAW(mode=PW(ecut),
             xc='PBE',
             kpts=(2,2,2),
             nbands=1500,

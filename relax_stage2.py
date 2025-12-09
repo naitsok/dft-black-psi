@@ -36,7 +36,8 @@ mixer = Mixer(beta=0.15,
 fmax = 0.015  # eV/Angstrom
 atoms, calc_restart = restart(base_path + "relax_stage1.gpw")
 calc_dft = GPAW(mode=PW(ecut),
-                kpts=(k, k, k),
+                kpts={'size': (k, k, k),
+                      'gamma': True}, # needed for the switch to LCAO later
                 xc="PBE",
                 basis="dzp",
                 occupations=FermiDirac(0.01),
