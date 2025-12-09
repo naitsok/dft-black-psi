@@ -39,7 +39,6 @@ calc = GPAW(mode=PW(ecut),
             mixer=mixer,
             spinpol=True,
             convergence={'energy': 1e-6},
-            convergence={'energy':1e-6},
             txt=f'{base_path}relax_stage2_gamma_q{charge}.txt')
 
 atoms.calc = calc

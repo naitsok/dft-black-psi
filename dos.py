@@ -38,7 +38,7 @@ with paropen(f'{base_path}pw_dos_q{charge}.dat', "w") as f:
     parprint(buf.getvalue(), file=f)
 
 # LCAO DOS
-calc = GPAW(f'{base_path}lcao_fixed_density_q{charge}.gpw')
+calc = GPAW(f'{base_path}lcao_relax_stage2_q{charge}.gpw')
 
 e, dos = calc.get_dos(calc, npts=3001, width=0.1)
 e_f = calc.get_fermi_level()
