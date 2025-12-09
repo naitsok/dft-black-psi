@@ -3,7 +3,7 @@ import numpy as np
 
 from ase.parallel import parprint, paropen
 
-from gpaw import restart
+from gpaw import GPAW
 
 # This script to be run after relaxation and alculation of G0W0 qp corrections
 
@@ -26,14 +26,24 @@ pdos_bands = (2, 7) # bands to calculate partial DOS per band, these should be s
 base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
 # base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
 
-atoms, calc = restart(f"{base_path}wfs_for_g0w0_q{charge}.gpw")
+# PW DOS
+calc = GPAW(f'{base_path}relaxed_stage2.gpw')
 
-# Calculate and DOS
 e, dos = calc.get_dos(calc, npts=3001, width=0.1)
 e_f = calc.get_fermi_level()
 
-with paropen(f'{base_path}dos_q{charge}.dat', "w") as f:
+with paropen(f'{base_path}pw_dos_q{charge}.dat', "w") as f:
     buf = io.StringIO()
     np.savetxt(buf, np.column_stack([e - e_f, dos]))
     parprint(buf.getvalue(), file=f)
-    
+
+# LCAO DOS
+calc = GPAW(f'{base_path}lcao_fixed_density_q{charge}.gpw')
+
+e, dos = calc.get_dos(calc, npts=3001, width=0.1)
+e_f = calc.get_fermi_level()
+
+with paropen(f'{base_path}lcao_dos_q{charge}.dat', "w") as f:
+    buf = io.StringIO()
+    np.savetxt(buf, np.column_stack([e - e_f, dos]))
+    parprint(buf.getvalue(), file=f)

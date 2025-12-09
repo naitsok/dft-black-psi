@@ -1,0 +1,64 @@
+import io
+import numpy as np
+
+from gpaw import GPAW
+from ase.parallel import parprint, paropen
+
+
+class NaType:
+    INTERSTITIAL_TETRAHEDRAL = "na.int.tetra."
+    SUBSTITUTIONAL = "na.sub."
+    BULKSi = ""
+
+
+na_type = NaType.BULKSi
+charge = 0
+# k = 2 is enough gor supercells of size more than 3x3x3
+k = 2
+ecut = 600
+# for relaxation default choice for bands is good because only
+# occubied states are needed
+# nbands = 12 # more bands needed for G0W0 calculation beyond valence-conduction bands(?)
+sc_size = 3
+base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
+# base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
+
+# Load converged PW ground-state calculation
+calc = GPAW(f'{base_path}relaxed_stage2.gpw')
+
+
+# Switch to LCAO mode, keeping the density fixed
+lcao_calc = calc.fixed_density(mode='lcao',
+                               basis='dzp',
+                               txt=f'{base_path}lcao_fixed_density_q{charge}.txt')
+
+
+# Write new LCAO restart file
+lcao_calc.write(f'{base_path}lcao_fixed_density_q{charge}.gpw', mode='all')
+
+# suggest band window for G0W0 calculation
+occs = lcao_calc.get_occupation_numbers(kpt=0)
+eigs = lcao_calc.get_eigenvalues(kpt=0)
+
+with paropen(f"{base_path}lcao_occupation_numbers_q{charge}.dat", "w") as f:
+    buf = io.StringIO()
+    np.savetxt(buf, np.array(occs))
+    parprint(buf.getvalue(), file=f)
+with paropen(f"{base_path}lcao_eigenvalues_q{charge}.dat", "w") as f:
+    buf = io.StringIO()
+    np.savetxt(buf, np.array(eigs))
+    parprint(buf.getvalue(), file=f)
+
+# Identify valence and conduction edges
+vbm = max(i for i,o in enumerate(occs) if o > 0.5)
+cbm = min(i for i,o in enumerate(occs) if o < 0.5)
+# Suggested window
+vmin = vbm - 8
+vmax = cbm + 12
+
+with paropen(f"{base_path}lcao_window_q{charge}.dat", "w") as f:
+    parprint("VBM index: ", vbm, file=f)
+    parprint("CBM index: ", cbm, file=f)
+    parprint("Suggested G0W0 window: bands ", vmin, "to ", vmax, file=f)
+    parprint("Eigenvalue for VBM: ", eigs[vbm], file=f)
+    parprint("Eigenvalue for CBM: ", eigs[cbm], file=f)
