@@ -23,16 +23,23 @@ sc_size = 3
 base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
 # base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
 
+mixer = Mixer(beta=0.15,
+              nmaxold=5,
+              weight=50.0,
+              # spin="fullspin",
+              backend="pulay")
+
 # Load converged PW ground-state calculation
 atoms = read(f'{base_path}relax_atoms_stage2.cif')
 
 calc = GPAW(mode=PW(ecut),
             xc='PBE',
-            kpts={'size': (k, k, k),
-                  'gamma': True},
+            kpts={'gamma': True},
             occupations=FermiDirac(0.01),
+            mixer=mixer,
+            spinpol=True,
+            convergence={'energy': 1e-6},
             convergence={'energy':1e-6},
-            parallel={'domain': 1}, # needed because otherwise error
             txt=f'{base_path}relax_stage2_gamma_q{charge}.txt')
 
 atoms.calc = calc

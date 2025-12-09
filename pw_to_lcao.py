@@ -15,7 +15,7 @@ na_type = NaType.BULKSi
 charge = 0
 # k = 2 is enough gor supercells of size more than 3x3x3
 k = 2
-ecut = 600
+ecut = 600   
 # for relaxation default choice for bands is good because only
 # occubied states are needed
 # nbands = 12 # more bands needed for G0W0 calculation beyond valence-conduction bands(?)
@@ -24,7 +24,7 @@ base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
 # base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
 
 # Load converged PW ground-state calculation
-calc = GPAW(f'{base_path}relax_stage2.gpw')
+calc = GPAW(f'{base_path}relax_stage2_gamma_q{charge}.gpw')
 
 
 # Switch to LCAO mode, keeping the density fixed
