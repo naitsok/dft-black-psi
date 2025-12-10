@@ -29,7 +29,7 @@ base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
 # PW DOS
 calc = GPAW(f'{base_path}relax_stage2.gpw')
 
-e, dos = calc.get_dos(calc, npts=3001, width=0.1)
+e, dos = calc.get_dos(spin=0, npts=3001, width=0.1)
 e_f = calc.get_fermi_level()
 
 with paropen(f'{base_path}pw_dos_q{charge}.dat', "w") as f:
@@ -40,7 +40,7 @@ with paropen(f'{base_path}pw_dos_q{charge}.dat', "w") as f:
 # LCAO DOS
 calc = GPAW(f'{base_path}lcao_relax_stage2_q{charge}.gpw')
 
-e, dos = calc.get_dos(calc, npts=3001, width=0.1)
+e, dos = calc.get_dos(spin=0, npts=3001, width=0.1)
 e_f = calc.get_fermi_level()
 
 with paropen(f'{base_path}lcao_dos_q{charge}.dat', "w") as f:
