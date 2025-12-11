@@ -21,9 +21,9 @@ base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
 
 gw = G0W0(f'{base_path}lcao_relax_stage2_q{charge}.gpw', # Path to groundstate gpw file
           filename=f'{base_path}lcao_g0w0_q{charge}_b{nbands}.ppa',  # filename base for output files
-          kpts=None, # List of quasiparticle k-point indices
+          kpts=[0], # List of quasiparticle k-point indices
           nbands=nbands, # if None then exptrapolated from ecut
-          ecut=50, # Plane wave basis cut-off energy
+          ecut=150, # Plane wave basis cut-off energy
           nblocks=32, # improves memory distribution
           # ecut_extrapolation=True,
           integrate_gamma='WS',

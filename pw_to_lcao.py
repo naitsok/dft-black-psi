@@ -37,8 +37,10 @@ atoms = read(f'{base_path}relax_atoms_stage2.cif')
 # Switch to LCAO mode, keeping the density fixed
 calc = GPAW(mode='lcao',
             basis='dzp',
-            kpts=(k, k, k),
+            kpts={'size': (k, k, k),
+                  'gamma': True},
             xc='PBE',
+            nbands='nao',
             occupations=FermiDirac(0.01),
             convergence={'energy':1e-6},
             mixer=mixer,
