@@ -64,6 +64,8 @@ with paropen(f"{base_path}lcao_eigenvalues_q{charge}.dat", "w") as f:
     np.savetxt(buf, np.array(eigs))
     parprint(buf.getvalue(), file=f)
 
+# Not relevant for LCAO bacuase there no unoccupied states
+"""
 # Identify valence and conduction edges
 vbm = max(i for i,o in enumerate(occs) if o > 0.5)
 cbm = min(i for i,o in enumerate(occs) if o < 0.5)
@@ -77,3 +79,4 @@ with paropen(f"{base_path}lcao_window_q{charge}.dat", "w") as f:
     parprint("Suggested G0W0 window: bands ", vmin, "to ", vmax, file=f)
     parprint("Eigenvalue for VBM: ", eigs[vbm], file=f)
     parprint("Eigenvalue for CBM: ", eigs[cbm], file=f)
+"""

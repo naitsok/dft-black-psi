@@ -5,6 +5,7 @@ from ase.parallel import parprint, paropen
 
 from gpaw import GPAW
 
+# Can be run on laptop
 # This script to be run after relaxation and alculation of G0W0 qp corrections
 
 class NaType:
@@ -24,7 +25,7 @@ ecut = 600
 sc_size = 3
 pdos_bands = (2, 7) # bands to calculate partial DOS per band, these should be similar to G0W0 bands window
 base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
-# base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
+base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
 
 # PW DOS
 calc = GPAW(f'{base_path}relax_stage2.gpw')

@@ -1,0 +1,49 @@
+import io
+import numpy as np
+
+from ase.parallel import parprint, paropen
+
+from gpaw.response.g0w0 import G0W0
+
+class NaType:
+    INTERSTITIAL_TETRAHEDRAL = "na.int.tetra."
+    SUBSTITUTIONAL = "na.sub."
+    BULKSi = ""
+
+
+na_type = NaType.BULKSi
+charge = 0
+# k = 2 is enough gor supercells of size more than 3x3x3
+k = 2
+sc_size = 3
+nbands = 3000
+base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
+
+gw = G0W0(f'{base_path}lcao_relax_stage2_q{charge}.gpw', # Path to groundstate gpw file
+          filename=f'{base_path}lcao_g0w0_q{charge}_b{nbands}.ppa',  # filename base for output files
+          kpts=None, # List of quasiparticle k-point indices
+          nbands=nbands, # if None then exptrapolated from ecut
+          ecut=50, # Plane wave basis cut-off energy
+          nblocks=64, # improves memory distribution
+          integrate_dipoles=True,
+          # ecut_extrapolation=True,
+          # integrate_gamma='WS',
+          frequencies={
+              'type': 'nonlinear',
+              'domega0': 0.025,         # frequency grid for dielectric function
+                                        # calculation, can be smaller for denser grid
+              'omega2': 10.0,
+          },
+          ppa=True)                     # Use Plasmon Pole Approximation to the
+                                        # dielectric function
+# Perform the GW calculation. The results, ie. quasiparticle energies, as
+# well as original Kohn-Sham eigenvalues, occupation numbers, DFT XC and
+# self-energy contributions and renormalization factors are returned as a
+# python dictionary object
+result = gw.calculate()
+
+for key in result.keys():
+    with paropen(f"{base_path}lcao_g0w0_q{charge}_b{nbands}_{key}.dat", "w") as f:
+        buf = io.StringIO()
+        np.savetxt(buf, np.array(result[key]))
+        parprint(buf.getvalue(), file=f)
