@@ -24,10 +24,9 @@ gw = G0W0(f'{base_path}lcao_relax_stage2_q{charge}.gpw', # Path to groundstate g
           kpts=None, # List of quasiparticle k-point indices
           nbands=nbands, # if None then exptrapolated from ecut
           ecut=50, # Plane wave basis cut-off energy
-          nblocks=64, # improves memory distribution
-          integrate_dipoles=True,
+          nblocks=32, # improves memory distribution
           # ecut_extrapolation=True,
-          # integrate_gamma='WS',
+          integrate_gamma='WS',
           frequencies={
               'type': 'nonlinear',
               'domega0': 0.025,         # frequency grid for dielectric function
