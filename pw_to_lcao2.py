@@ -32,7 +32,7 @@ mixer = Mixer(beta=0.15,
 atoms = read(f'{base_path}relax_atoms_stage2.cif')
 
 calc = GPAW(mode=PW(ecut),
-            kpts=(1, 1, 1),
+            kpts={'gamma': True},
             xc="PBE",
             basis="dzp",
             occupations=FermiDirac(0.01),
@@ -45,6 +45,14 @@ calc = GPAW(mode=PW(ecut),
 
 atoms.calc = calc
 atoms.get_potential_energy()
+
+calc.write(f'{base_path}relax_stage2_pw_q{charge}.gpw', mode='all')
+
+parprint("Mode:", calc.wfs.mode)
+parprint("K-points:", calc.kpts)
+parprint("Spin:", calc.spinpol)
+parprint("Bands:", calc.get_number_of_bands())
+parprint("Wavefunctions available:", calc.wfs.wfs is not None)
 
 lcao = calc.fixed_density(mode='lcao', basis='dzp')
 
