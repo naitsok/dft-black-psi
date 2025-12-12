@@ -51,7 +51,7 @@ calc_dft = GPAW(mode=PW(400),
                 spinpol=True,
                 convergence={'energy': 1e-6},
                 # parallel={'domain': 4},
-                txt=base_path + "relax_calc_stage1.txt",
+                txt=base_path + "relax_calc_stage1_g221.txt",
                 )
 
 # optionally include van der Waals DFT-D3
@@ -78,16 +78,16 @@ else:
 # setup optimizer
 # specify logfile and trajectory file names
 opt = BFGS(FrechetCellFilter(atoms),
-           logfile=base_path + "relax_stage1.log",
-           trajectory=base_path + "relax_stage1.traj")
+           logfile=base_path + "relax_stage1_g221.log",
+           trajectory=base_path + "relax_stage1_g221.traj")
 # run the optimization until forces are smaller than fmax
 opt.run(fmax=fmax, steps=200)
 
 e = atoms.get_potential_energy()
 e_per_atom = e / len(atoms)
-calc.write(base_path + "relax_stage1.gpw", mode="all")
-atoms.write(base_path + "relax_atoms_stage1.cif")
+calc.write(base_path + "relax_stage1_g221.gpw", mode="all")
+atoms.write(base_path + "relax_atoms_stage1_g221.cif")
 
-with paropen(base_path + "relax_energy_stage1.dat", "w") as f:
+with paropen(base_path + "relax_energy_stage1_g221.dat", "w") as f:
     parprint(f"Total potential energy: {e} eV.", file=f)
     parprint(f"Total potential energy per atom in supercell: {e_per_atom} eV.", file=f)
