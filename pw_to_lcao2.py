@@ -16,6 +16,7 @@ class NaType:
 na_type = NaType.BULKSi
 charge = 0
 ecut = 600
+k = 2
 # for relaxation default choice for bands is good because only
 # occubied states are needed
 # nbands = 12 # more bands needed for G0W0 calculation beyond valence-conduction bands(?)
@@ -32,7 +33,8 @@ mixer = Mixer(beta=0.15,
 atoms = read(f'{base_path}relax_atoms_stage2.cif')
 
 calc = GPAW(mode=PW(ecut),
-            kpts={'gamma': True},
+            kpts={'size': (k, k, k),
+                  'gamma': True},
             xc="PBE",
             basis="dzp",
             occupations=FermiDirac(0.01),
@@ -40,34 +42,34 @@ calc = GPAW(mode=PW(ecut),
             spinpol=True,
             convergence={'energy': 1e-6},
             # parallel={'domain': 4},
-            txt=base_path + "relax_calc_stage2.txt",
+            txt=base_path + "relax_calc_stage2_g228.txt",
             )
 
 atoms.calc = calc
 atoms.get_potential_energy()
 
-calc.write(f'{base_path}relax_stage2_pw_q{charge}.gpw', mode='all')
+calc.write(f'{base_path}relax_stage2_pw_q{charge}_g228.gpw', mode='all')
 
-parprint("Mode:", calc.wfs.mode)
-parprint("K-points:", calc.kpts)
-parprint("Spin:", calc.spinpol)
-parprint("Bands:", calc.get_number_of_bands())
-parprint("Wavefunctions available:", calc.wfs.wfs is not None)
+# parprint("Mode:", calc.wfs.mode)
+# parprint("K-points:", calc.kpts)
+# parprint("Spin:", calc.spinpol)
+# parprint("Bands:", calc.get_number_of_bands())
+# parprint("Wavefunctions available:", calc.wfs.wfs is not None)
 
 lcao = calc.fixed_density(mode='lcao', basis='dzp')
 
 # Write new LCAO restart file
-lcao.write(f'{base_path}lcao_relax_stage2_q{charge}.gpw', mode='all')
+lcao.write(f'{base_path}lcao_relax_stage2_q{charge}_g228.gpw', mode='all')
 
 # suggest band window for G0W0 calculation
 occs = lcao.get_occupation_numbers(kpt=0)
 eigs = lcao.get_eigenvalues(kpt=0)
 
-with paropen(f"{base_path}lcao_occupation_numbers_q{charge}.dat", "w") as f:
+with paropen(f"{base_path}lcao_occupation_numbers_q{charge}_g228.dat", "w") as f:
     buf = io.StringIO()
     np.savetxt(buf, np.array(occs))
     parprint(buf.getvalue(), file=f)
-with paropen(f"{base_path}lcao_eigenvalues_q{charge}.dat", "w") as f:
+with paropen(f"{base_path}lcao_eigenvalues_q{charge}_g228.dat", "w") as f:
     buf = io.StringIO()
     np.savetxt(buf, np.array(eigs))
     parprint(buf.getvalue(), file=f)

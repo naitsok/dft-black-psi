@@ -16,8 +16,8 @@
 # Note: only the modules with "-omp" ending supports OpenMP
 # (default version in Mahti is OpenMP enabled)
 
-module load gpaw/25.7.0-omp
+module load gpaw/22.8.0-omp
 
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
-srun gpaw-python /projappl/project_2016203/dft-black-psi/pw_to_lcao.py
+srun gpaw-python /projappl/project_2016203/dft-black-psi/pw_to_lcao2.py

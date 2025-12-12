@@ -1,7 +1,9 @@
-from ase.filters import FrechetCellFilter
+import ase
 from ase.io import read
 from ase.optimize import BFGS
 from ase.parallel import parprint, paropen
+
+from distutils.version import LooseVersion
 
 # from gpaw.response.g0w0 import G0W0
 from gpaw import GPAW, PW, FermiDirac, Mixer, restart
@@ -34,7 +36,7 @@ mixer = Mixer(beta=0.15,
 
 # ---------- Stage 2: fine relaxation ----------
 fmax = 0.015  # eV/Angstrom
-atoms, calc_restart = restart(base_path + "relax_stage1.gpw")
+atoms, calc_restart = restart(base_path + "relax_stage1_g221.gpw")
 calc_dft = GPAW(mode=PW(ecut),
                 kpts=(k, k, k),
                 xc="PBE",
@@ -44,7 +46,7 @@ calc_dft = GPAW(mode=PW(ecut),
                 spinpol=True,
                 convergence={'energy': 1e-6},
                 # parallel={'domain': 4},
-                txt=base_path + "relax_calc_stage2.txt",
+                txt=base_path + "relax_calc_stage2_g221.txt",
                 )
 
 # optionally include van der Waals DFT-D3
@@ -59,18 +61,25 @@ atoms.calc = calc
 
 # setup optimizer
 # specify logfile and trajectory file names
-opt = BFGS(FrechetCellFilter(atoms),
-           logfile=base_path + "relax_stage2.log",
-           trajectory=base_path + "relax_stage2.traj")
+if LooseVersion(ase.__version__) > LooseVersion("3.22.1"):
+    from ase.filters import FrechetCellFilter
+    opt = BFGS(FrechetCellFilter(atoms),
+               logfile=base_path + "relax_stage2_g221.log",
+               trajectory=base_path + "relax_stage2_g221.traj")
+else:
+    from ase.constraints import ExpCellFilter
+    opt = BFGS(ExpCellFilter(atoms),
+               logfile=base_path + "relax_stage2_g221.log",
+               trajectory=base_path + "relax_stage2_g221.traj")
 # run the optimization until forces are smaller than fmax
 opt.run(fmax=fmax, steps=300)
 
 e = atoms.get_potential_energy()
 e_per_atom = e / len(atoms)
 
-calc.write(base_path + "relax_stage2.gpw", mode="all")
-atoms.write(base_path + "relax_atoms_stage2.cif")
+calc.write(base_path + "relax_stage2_g221.gpw", mode="all")
+atoms.write(base_path + "relax_atoms_stage2_g221.cif")
 
-with paropen(base_path + "relax_energy_stage2.dat", "w") as f:
+with paropen(base_path + "relax_energy_stage2_g221.dat", "w") as f:
     parprint(f"Total potential energy: {e} eV.", file=f)
     parprint(f"Total potential energy per atom in supercell: {e_per_atom} eV.", file=f)
