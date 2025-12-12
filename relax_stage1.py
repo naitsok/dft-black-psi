@@ -1,7 +1,9 @@
-from ase.filters import FrechetCellFilter
+import ase
 from ase.io import read
 from ase.optimize import BFGS
 from ase.parallel import parprint, paropen
+
+from distutils.version import LooseVersion
 
 from gpaw import PW, FermiDirac, Mixer, GPAW
 # from gpaw.new.ase_interface import GPAW # uses new GPAW
@@ -77,9 +79,16 @@ else:
 
 # setup optimizer
 # specify logfile and trajectory file names
-opt = BFGS(FrechetCellFilter(atoms),
-           logfile=base_path + "relax_stage1_g221.log",
-           trajectory=base_path + "relax_stage1_g221.traj")
+if LooseVersion(ase.__version__) > LooseVersion("3.22.1"):
+    from ase.filters import FrechetCellFilter
+    opt = BFGS(FrechetCellFilter(atoms),
+            logfile=base_path + "relax_stage1_g221.log",
+            trajectory=base_path + "relax_stage1_g221.traj")
+else:
+    from ase.constraints import ExpCellFilter
+    opt = BFGS(ExpCellFilter(atoms),
+            logfile=base_path + "relax_stage1_g221.log",
+            trajectory=base_path + "relax_stage1_g221.traj")
 # run the optimization until forces are smaller than fmax
 opt.run(fmax=fmax, steps=200)
 
