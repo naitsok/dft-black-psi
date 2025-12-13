@@ -30,36 +30,39 @@ mixer = Mixer(beta=0.15,
               backend="pulay")
 
 # Load converged PW ground-state calculation
-atoms = read(f'{base_path}relax_atoms_stage2.cif')
+# atoms = read(f'{base_path}relax_atoms_stage2.cif')
 
-calc = GPAW(mode=PW(ecut),
-            kpts={'size': (k, k, k),
-                  'gamma': True},
-            xc="PBE",
-            basis="dzp",
-            occupations=FermiDirac(0.01),
-            mixer=mixer,
-            spinpol=True,
-            convergence={'energy': 1e-6},
-            # parallel={'domain': 4},
-            txt=base_path + "relax_calc_stage2_g221.txt",
-            )
+# calc = GPAW(mode=PW(ecut),
+#             kpts={'size': (k, k, k),
+#                   'gamma': True},
+#             xc="PBE",
+#             basis="dzp",
+#             occupations=FermiDirac(0.01),
+#             mixer=mixer,
+#             spinpol=True,
+#             convergence={'energy': 1e-6},
+#             # parallel={'domain': 4},
+#             txt=base_path + "relax_calc_stage2_g221.txt",
+#             )
 
-atoms.calc = calc
-atoms.get_potential_energy()
+# atoms.calc = calc
+# atoms.get_potential_energy()
 
-calc.write(f'{base_path}relax_stage2_pw_q{charge}_g221.gpw', mode='all')
+# calc.write(f'{base_path}relax_stage2_pw_q{charge}_g221.gpw', mode='all')
 
 # parprint("Mode:", calc.wfs.mode)
 # parprint("K-points:", calc.kpts)
 # parprint("Spin:", calc.spinpol)
 # parprint("Bands:", calc.get_number_of_bands())
 # parprint("Wavefunctions available:", calc.wfs.wfs is not None)
+calc = GPAW(f'{base_path}relax_stage2_pw_q{charge}_g221.gpw')
 
-lcao = calc.fixed_density(mode='lcao', basis='dzp')
+lcao = calc.fixed_density(mode='lcao') # , basis='dzp')
 
 # Write new LCAO restart file
 lcao.write(f'{base_path}lcao_relax_stage2_q{charge}_g221.gpw', mode='all')
+
+parprint(lcao.wfs.pd)
 
 # suggest band window for G0W0 calculation
 occs = lcao.get_occupation_numbers(kpt=0)

@@ -16,7 +16,7 @@
 # Note: only the modules with "-omp" ending supports OpenMP
 # (default version in Mahti is OpenMP enabled)
 
-module load gpaw/22.8.0-omp
+module load gpaw/22.1.0-omp
 
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
