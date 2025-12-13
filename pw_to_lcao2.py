@@ -42,13 +42,13 @@ calc = GPAW(mode=PW(ecut),
             spinpol=True,
             convergence={'energy': 1e-6},
             # parallel={'domain': 4},
-            txt=base_path + "relax_calc_stage2_g228.txt",
+            txt=base_path + "relax_calc_stage2_g221.txt",
             )
 
 atoms.calc = calc
 atoms.get_potential_energy()
 
-calc.write(f'{base_path}relax_stage2_pw_q{charge}_g228.gpw', mode='all')
+calc.write(f'{base_path}relax_stage2_pw_q{charge}_g221.gpw', mode='all')
 
 # parprint("Mode:", calc.wfs.mode)
 # parprint("K-points:", calc.kpts)
@@ -59,17 +59,17 @@ calc.write(f'{base_path}relax_stage2_pw_q{charge}_g228.gpw', mode='all')
 lcao = calc.fixed_density(mode='lcao', basis='dzp')
 
 # Write new LCAO restart file
-lcao.write(f'{base_path}lcao_relax_stage2_q{charge}_g228.gpw', mode='all')
+lcao.write(f'{base_path}lcao_relax_stage2_q{charge}_g221.gpw', mode='all')
 
 # suggest band window for G0W0 calculation
 occs = lcao.get_occupation_numbers(kpt=0)
 eigs = lcao.get_eigenvalues(kpt=0)
 
-with paropen(f"{base_path}lcao_occupation_numbers_q{charge}_g228.dat", "w") as f:
+with paropen(f"{base_path}lcao_occupation_numbers_q{charge}_g221.dat", "w") as f:
     buf = io.StringIO()
     np.savetxt(buf, np.array(occs))
     parprint(buf.getvalue(), file=f)
-with paropen(f"{base_path}lcao_eigenvalues_q{charge}_g228.dat", "w") as f:
+with paropen(f"{base_path}lcao_eigenvalues_q{charge}_g221.dat", "w") as f:
     buf = io.StringIO()
     np.savetxt(buf, np.array(eigs))
     parprint(buf.getvalue(), file=f)
