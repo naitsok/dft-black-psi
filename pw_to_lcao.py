@@ -45,13 +45,13 @@ calc = GPAW(mode='lcao',
             convergence={'energy':1e-6},
             mixer=mixer,
             spinpol=True,
-            txt=f'{base_path}lcao_relax_stage2_q{charge}_g228.txt')
+            txt=f'{base_path}lcao_relax_stage2_q{charge}_g221.txt')
 
 atoms.calc = calc
 atoms.get_potential_energy()
 
 # Write new LCAO restart file
-calc.write(f'{base_path}lcao_relax_stage2_q{charge}_g228.gpw', mode='all')
+calc.write(f'{base_path}lcao_relax_stage2_q{charge}_g221.gpw', mode='all')
 
 parprint(calc.wfs.pd)
 
@@ -59,11 +59,11 @@ parprint(calc.wfs.pd)
 occs = calc.get_occupation_numbers(kpt=0)
 eigs = calc.get_eigenvalues(kpt=0)
 
-with paropen(f"{base_path}lcao_occupation_numbers_q{charge}_g228.dat", "w") as f:
+with paropen(f"{base_path}lcao_occupation_numbers_q{charge}_g221.dat", "w") as f:
     buf = io.StringIO()
     np.savetxt(buf, np.array(occs))
     parprint(buf.getvalue(), file=f)
-with paropen(f"{base_path}lcao_eigenvalues_q{charge}_g228.dat", "w") as f:
+with paropen(f"{base_path}lcao_eigenvalues_q{charge}_g221.dat", "w") as f:
     buf = io.StringIO()
     np.savetxt(buf, np.array(eigs))
     parprint(buf.getvalue(), file=f)

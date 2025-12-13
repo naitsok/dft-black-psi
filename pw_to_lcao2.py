@@ -22,6 +22,7 @@ k = 2
 # nbands = 12 # more bands needed for G0W0 calculation beyond valence-conduction bands(?)
 sc_size = 3
 base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
+base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
 
 mixer = Mixer(beta=0.15,
               nmaxold=5,
