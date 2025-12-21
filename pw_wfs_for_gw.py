@@ -46,12 +46,13 @@ calc = GPAW(mode=PW(expt_params['ecut_stage2']),
 
 atoms.calc = calc
 atoms.get_potential_energy()
-calc.diagonalize_full_hamiltonian()
-calc.write(f'{base_dir}pw_wfs_for_g0w0.gpw', mode='all')
 
 # suggest band window for G0W0 calculation
 occs = calc.get_occupation_numbers(kpt=0)
 eigs = calc.get_eigenvalues(kpt=0)
+
+calc.diagonalize_full_hamiltonian()
+calc.write(f'{base_dir}pw_wfs_for_g0w0.gpw', mode='all')
 
 with paropen(f'{base_dir}pw_occupation_numbers.dat', "w") as f:
     buf = io.StringIO()
@@ -63,11 +64,18 @@ with paropen(f'{base_dir}pw_eigenvalues.dat', "w") as f:
     parprint(buf.getvalue(), file=f)
 
 # Identify valence and conduction edges
-vbm = max(i for i,o in enumerate(occs) if o > 0.5)
-cbm = min(i for i,o in enumerate(occs) if o < 0.5)
-# Suggested window
-vmin = vbm - 8
-vmax = cbm + 12
+try:
+    vbm = max(i for i,o in enumerate(occs) if o > 0.5)
+    cbm = min(i for i,o in enumerate(occs) if o < 0.5)
+    # Suggested window
+    vmin = vbm - 8
+    vmax = cbm + 12
+except ValueError:
+    parprint("Error identifying VBM and CBM!")
+    vbm = -1
+    cbm = -1
+    vmin = -1
+    vmax = -1
 
 with paropen(f'{base_dir}pw_g0w0_window.dat', "w") as f:
     parprint("VBM index: ", vbm, file=f)
