@@ -7,8 +7,8 @@ from ase.visualize import view
 
 
 class NaType:
-    INTERSTITIAL_TETRAHEDRAL = "na.int.tetra."
-    SUBSTITUTIONAL = "na.sub."
+    INTERSTITIAL_TETRAHEDRAL = "int.tetra."
+    SUBSTITUTIONAL = "sub."
     BULKSi = ""
 
 
