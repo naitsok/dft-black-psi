@@ -27,7 +27,7 @@ gw = G0W0(f'{base_dir}pw_wfs_for_g0w0.gpw', # Path to groundstate gpw file
           ecut=60, # Plane wave basis cut-off energy
           nblocks=4, # improves memory distribution
           # ecut_extrapolation=True,
-          do_GW_too=True,
+          # do_GW_too=True,
           integrate_gamma='WS',
           frequencies={
               'type': 'nonlinear',
