@@ -31,12 +31,12 @@ gw = G0W0(f'{base_dir}pw_wfs_for_g0w0.gpw', # Path to groundstate gpw file
           integrate_gamma='WS',
           frequencies={
               'type': 'nonlinear',
-              'domega0': 0.025,         # frequency grid for dielectric function
+              'domega0': 0.01,         # frequency grid for dielectric function
                                         # calculation, can be smaller for denser grid
               'omega2': 10.0,
           },
-          ppa=True)                     # Use Plasmon Pole Approximation to the
-                                        # dielectric function
+          ppa=False)                     # Use Plasmon Pole Approximation to the
+                                         # dielectric function
 # Perform the GW calculation. The results, ie. quasiparticle energies, as
 # well as original Kohn-Sham eigenvalues, occupation numbers, DFT XC and
 # self-energy contributions and renormalization factors are returned as a
