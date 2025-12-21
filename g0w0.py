@@ -1,0 +1,50 @@
+import io
+import numpy as np
+
+from ase.parallel import parprint, paropen
+
+from gpaw.response.g0w0 import G0W0
+
+
+class NaType:
+    INTERSTITIAL_TETRAHEDRAL = "int.tetra."
+    SUBSTITUTIONAL = "sub."
+    BULKSi = ""
+
+na_type = NaType.BULKSi
+n_Si = 2
+n_Na = 0
+charge = 0
+nbands = 300
+
+base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+# base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+
+gw = G0W0(f'{base_dir}pw_wfs_for_g0w0.gpw', # Path to groundstate gpw file
+          filename=f'{base_dir}pw_wfs_for_g0w0_b{nbands}.ppa',  # filename base for output files
+          # kpts=[0], # List of quasiparticle k-point indices
+          nbands=nbands, # if None then exptrapolated from ecut
+          ecut=60, # Plane wave basis cut-off energy
+          nblocks=4, # improves memory distribution
+          # ecut_extrapolation=True,
+          do_GW_too=True,
+          integrate_gamma='WS',
+          frequencies={
+              'type': 'nonlinear',
+              'domega0': 0.025,         # frequency grid for dielectric function
+                                        # calculation, can be smaller for denser grid
+              'omega2': 10.0,
+          },
+          ppa=True)                     # Use Plasmon Pole Approximation to the
+                                        # dielectric function
+# Perform the GW calculation. The results, ie. quasiparticle energies, as
+# well as original Kohn-Sham eigenvalues, occupation numbers, DFT XC and
+# self-energy contributions and renormalization factors are returned as a
+# python dictionary object
+result = gw.calculate()
+
+for key in result.keys():
+    with paropen(f"{base_dir}pw_g0w0_b{nbands}_{key}.dat", "w") as f:
+        buf = io.StringIO()
+        np.savetxt(buf, np.array(result[key]))
+        parprint(buf.getvalue(), file=f)

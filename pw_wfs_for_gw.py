@@ -42,22 +42,22 @@ calc = GPAW(mode=PW(expt_params['ecut_stage2']),
             occupations=FermiDirac(0.01),
             convergence={'energy':1e-6},
             parallel={'domain': 1}, # needed because otherwise error
-            txt=f'{base_dir}wfs_for_g0w0.txt')
+            txt=f'{base_dir}pw_wfs_for_g0w0.txt')
 
 atoms.calc = calc
 atoms.get_potential_energy()
 calc.diagonalize_full_hamiltonian()
-calc.write(f'{base_dir}wfs_for_g0w0.gpw', mode='all')
+calc.write(f'{base_dir}pw_wfs_for_g0w0.gpw', mode='all')
 
 # suggest band window for G0W0 calculation
 occs = calc.get_occupation_numbers(kpt=0)
 eigs = calc.get_eigenvalues(kpt=0)
 
-with paropen(f'{base_dir}occupation_numbers.dat', "w") as f:
+with paropen(f'{base_dir}pw_occupation_numbers.dat', "w") as f:
     buf = io.StringIO()
     np.savetxt(buf, np.array(occs))
     parprint(buf.getvalue(), file=f)
-with paropen(f'{base_dir}eigenvalues.dat', "w") as f:
+with paropen(f'{base_dir}pw_eigenvalues.dat', "w") as f:
     buf = io.StringIO()
     np.savetxt(buf, np.array(eigs))
     parprint(buf.getvalue(), file=f)
@@ -69,7 +69,7 @@ cbm = min(i for i,o in enumerate(occs) if o < 0.5)
 vmin = vbm - 8
 vmax = cbm + 12
 
-with paropen(f'{base_dir}g0w0_window.dat', "w") as f:
+with paropen(f'{base_dir}pw_g0w0_window.dat', "w") as f:
     parprint("VBM index: ", vbm, file=f)
     parprint("CBM index: ", cbm, file=f)
     parprint("Suggested G0W0 window: bands ", vmin, "to ", vmax, file=f)
