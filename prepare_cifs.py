@@ -79,7 +79,7 @@ for sc_size, cubic, k1, k2 in zip(sc_sizes, cubic_types, k_stage1, k_stage2):
                            'k_stage1': [k1, k1, k1],
                            'ecut_stage1': ecut_stage1,
                            'fmax_stage1': fmax_stage1,
-                           'k_state2': [k2, k2, k2],
+                           'k_stage2': [k2, k2, k2],
                            'ecut_stage2': ecut_stage2,
                            'fmax_stage2': fmax_stage2,
                            'use_dftd3': use_dftd3}
