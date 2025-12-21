@@ -20,7 +20,7 @@ n_Na = 0
 charge = 0
 
 base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
-base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+# base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 
 mixer = Mixer(beta=0.15,
               nmaxold=5,
