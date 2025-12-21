@@ -17,6 +17,7 @@ atoms.calc = calc
 atoms.get_potential_energy()
 calc.write('C_lcao_groundstate.gpw', mode='all')
 calc2 = calc.fixed_density(txt='C_lcao_groundstate2.txt')
+calc2.diagonalize_full_hamiltonian()
 calc2.write('C_lcao_groundstate2.gpw', mode='all')
 
 # parprint(calc2.wfs.pd)

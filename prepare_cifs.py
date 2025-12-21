@@ -58,6 +58,9 @@ for sc_size, cubic, k1, k2 in zip(sc_sizes, cubic_types, k_stage1, k_stage2):
                     frac_pos = np.array([0.5, 0.5, 0.5])
                     tetra_pos = frac_pos @ atoms.get_cell()
                     atoms.append(Atom('Na', position=tetra_pos))
+                    
+            else:
+                na_type = NaType.BULKSi  # No place for Na in 2-atom cell
             
             print("Number of Si atoms in supercell:", len(atoms))
             print("Si supercell size: ", atoms.get_cell())

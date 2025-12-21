@@ -14,7 +14,7 @@ class NaType:
     SUBSTITUTIONAL = "sub."
     BULKSi = ""
 
-na_type = NaType.INTERSTITIAL_TETRAHEDRAL
+na_type = NaType.BULKSi
 n_Si = 2
 n_Na = 0
 charge = 0
@@ -30,6 +30,7 @@ mixer = Mixer(beta=0.15,
 
 with open(f'{base_dir}expt_params.pkl', 'rb') as f:
     expt_params = pickle.load(f)
+    parprint(expt_params)
     
 atoms, calc_restart = restart(f'{base_dir}relax_stage1.gpw')
 calc_dft = GPAW(mode=PW(expt_params['ecut_stage2']),
@@ -40,6 +41,7 @@ calc_dft = GPAW(mode=PW(expt_params['ecut_stage2']),
                 occupations=FermiDirac(0.01),
                 mixer=mixer,
                 spinpol=True,
+                charge=expt_params['charge'],
                 convergence={'energy': 1e-6},
                 # parallel={'domain': 4},
                 txt=f'{base_dir}relax_calc_stage2.txt',
