@@ -42,6 +42,7 @@ gw = G0W0(f'{base_dir}pw_wfs_for_g0w0.gpw', # Path to groundstate gpw file
 # self-energy contributions and renormalization factors are returned as a
 # python dictionary object
 result = gw.calculate()
+result.write(f"{base_dir}pw_g0w0_b{nbands}.json")
 
 for key in result.keys():
     with paropen(f"{base_dir}pw_g0w0_b{nbands}_{key}.dat", "w") as f:
