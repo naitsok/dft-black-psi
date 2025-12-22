@@ -52,7 +52,7 @@ gw = G0W0(f'{base_dir}pw_wfs_for_g0w0_diag.gpw', # Path to groundstate gpw file
           integrate_gamma='WS',
           frequencies={
               'type': 'nonlinear',
-              'domega0': 0.025,         # frequency grid for dielectric function
+              'domega0': 0.015,         # frequency grid for dielectric function
                                         # calculation, can be smaller for denser grid
               'omega2': 10.0,
           },
@@ -63,11 +63,11 @@ gw = G0W0(f'{base_dir}pw_wfs_for_g0w0_diag.gpw', # Path to groundstate gpw file
 # self-energy contributions and renormalization factors are returned as a
 # python dictionary object
 result = gw.calculate()
-with paropen(f'{base_dir}g0w0_result.pkl', 'wb') as f:
+with paropen(f'{base_dir}g0w0_result_b{nbands}.pkl', 'wb') as f:
     pickle.dump(result, f)
 
-for key in result.keys():
-    with paropen(f"{base_dir}pw_g0w0_b{nbands}_{key}.dat", "w") as f:
-        buf = io.StringIO()
-        np.savetxt(buf, np.array(result[key]))
-        parprint(buf.getvalue(), file=f)
+# for key in result.keys():
+#     with paropen(f"{base_dir}pw_g0w0_b{nbands}_{key}.dat", "w") as f:
+#         buf = io.StringIO()
+#         np.savetxt(buf, np.array(result[key]))
+#         parprint(buf.getvalue(), file=f)

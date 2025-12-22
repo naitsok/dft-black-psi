@@ -38,7 +38,7 @@ calc = GPAW(mode=PW(expt_params['ecut_stage2']),
                   'gamma': True},
             mixer=mixer,
             charge=expt_params['charge'],
-            occupations=FermiDirac(0.001),
+            occupations=FermiDirac(0.01),
             convergence={'energy':1e-6},
             parallel={'domain': 1}, # needed because otherwise error
             txt=f'{base_dir}pw_wfs_for_g0w0.txt')
