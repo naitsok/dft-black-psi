@@ -21,7 +21,7 @@ nbands = 300
 base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 # base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 
-gw = G0W0(f'{base_dir}pw_wfs_for_g0w0.gpw', # Path to groundstate gpw file
+gw = G0W0(f'{base_dir}pw_wfs_for_g0w0_diag.gpw', # Path to groundstate gpw file
           filename=f'{base_dir}pw_wfs_for_g0w0_b{nbands}.ppa',  # filename base for output files
           # kpts=[0], # List of quasiparticle k-point indices
           nbands=nbands, # if None then exptrapolated from ecut

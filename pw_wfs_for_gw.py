@@ -17,7 +17,6 @@ na_type = NaType.BULKSi
 n_Si = 2
 n_Na = 0
 charge = 0
-nbands = 300 # number of bands for diagonalization
 
 base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 # base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
@@ -52,7 +51,7 @@ calc.write(f'{base_dir}pw_wfs_for_g0w0.gpw', mode='all')
 occs = calc.get_occupation_numbers(kpt=0)
 eigs = calc.get_eigenvalues(kpt=0)
 
-calc.diagonalize_full_hamiltonian(nbands=nbands)
+calc.diagonalize_full_hamiltonian()
 calc.write(f'{base_dir}pw_wfs_for_g0w0_diag.gpw', mode='all')
 
 with paropen(f'{base_dir}pw_occupation_numbers.dat', "w") as f:
