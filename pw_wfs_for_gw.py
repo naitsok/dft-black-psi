@@ -17,6 +17,7 @@ na_type = NaType.BULKSi
 n_Si = 2
 n_Na = 0
 charge = 0
+nbands = 300 # number of bands for diagonalization
 
 base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 # base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
@@ -37,9 +38,8 @@ calc = GPAW(mode=PW(expt_params['ecut_stage2']),
             kpts={'size': expt_params['k_stage2'],
                   'gamma': True},
             mixer=mixer,
-            # nbands=300,
             charge=expt_params['charge'],
-            occupations=FermiDirac(0.01),
+            occupations=FermiDirac(0.001),
             convergence={'energy':1e-6},
             parallel={'domain': 1, 'band': 1}, # needed because otherwise error
             txt=f'{base_dir}pw_wfs_for_g0w0.txt')
@@ -52,7 +52,7 @@ calc.write(f'{base_dir}pw_wfs_for_g0w0.gpw', mode='all')
 occs = calc.get_occupation_numbers(kpt=0)
 eigs = calc.get_eigenvalues(kpt=0)
 
-calc.diagonalize_full_hamiltonian()
+calc.diagonalize_full_hamiltonian(nbands=nbands)
 calc.write(f'{base_dir}pw_wfs_for_g0w0_diag.gpw', mode='all')
 
 with paropen(f'{base_dir}pw_occupation_numbers.dat', "w") as f:
