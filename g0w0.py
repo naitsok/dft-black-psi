@@ -1,4 +1,7 @@
 import io
+import os
+import shutil
+import glob
 import pickle
 import numpy as np
 
@@ -20,6 +23,17 @@ nbands = 300
 
 base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 # base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+
+# remove old G0W0 output files
+cwd = os.getcwd()
+parprint(cwd)
+for f in glob.glob(os.path.join(cwd, '*cache*')):
+    if os.path.exists(f):
+        parprint(f'Removing {f} ...')
+        if os.path.isdir(f):
+            shutil.rmtree(f)
+        else:
+            os.remove(f)
 
 gw = G0W0(f'{base_dir}pw_wfs_for_g0w0_diag.gpw', # Path to groundstate gpw file
           filename=f'{base_dir}pw_wfs_for_g0w0_b{nbands}.ppa',  # filename base for output files
