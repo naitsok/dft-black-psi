@@ -27,7 +27,7 @@ mixer = Mixer(beta=0.15,
               # spin="fullspin",
               backend="pulay")
 
-with open(f'{base_dir}expt_params.pkl', 'rb') as f:
+with paropen(f'{base_dir}expt_params.pkl', 'rb') as f:
     expt_params = pickle.load(f)
     
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')
@@ -41,18 +41,19 @@ calc = GPAW(mode=PW(expt_params['ecut_stage2']),
             charge=expt_params['charge'],
             occupations=FermiDirac(0.01),
             convergence={'energy':1e-6},
-            parallel={'domain': 1}, # needed because otherwise error
+            parallel={'domain': 1, 'band': 1}, # needed because otherwise error
             txt=f'{base_dir}pw_wfs_for_g0w0.txt')
 
 atoms.calc = calc
 atoms.get_potential_energy()
+calc.write(f'{base_dir}pw_wfs_for_g0w0.gpw', mode='all')
 
 # suggest band window for G0W0 calculation
 occs = calc.get_occupation_numbers(kpt=0)
 eigs = calc.get_eigenvalues(kpt=0)
 
 calc.diagonalize_full_hamiltonian()
-calc.write(f'{base_dir}pw_wfs_for_g0w0.gpw', mode='all')
+calc.write(f'{base_dir}pw_wfs_for_g0w0_diag.gpw', mode='all')
 
 with paropen(f'{base_dir}pw_occupation_numbers.dat', "w") as f:
     buf = io.StringIO()

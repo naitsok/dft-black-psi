@@ -1,4 +1,5 @@
 import io
+import pickle
 import numpy as np
 
 from ase.parallel import parprint, paropen
@@ -36,13 +37,14 @@ gw = G0W0(f'{base_dir}pw_wfs_for_g0w0.gpw', # Path to groundstate gpw file
               'omega2': 10.0,
           },
           ppa=False)                     # Use Plasmon Pole Approximation to the
-                                         # dielectric function
+                                         # dielectric function, conflicts with frequency setting
 # Perform the GW calculation. The results, ie. quasiparticle energies, as
 # well as original Kohn-Sham eigenvalues, occupation numbers, DFT XC and
 # self-energy contributions and renormalization factors are returned as a
 # python dictionary object
 result = gw.calculate()
-result.write(f"{base_dir}pw_g0w0_b{nbands}.json")
+with paropen(f'{base_dir}g0w0_result.pkl', 'wb') as f:
+    pickle.dump(result, f)
 
 for key in result.keys():
     with paropen(f"{base_dir}pw_g0w0_b{nbands}_{key}.dat", "w") as f:

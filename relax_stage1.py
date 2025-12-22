@@ -28,7 +28,7 @@ mixer = Mixer(beta=0.15,
               # spin="fullspin",
               backend="pulay")
 
-with open(f'{base_dir}expt_params.pkl', 'rb') as f:
+with paropen(f'{base_dir}expt_params.pkl', 'rb') as f:
     expt_params = pickle.load(f)
     parprint(expt_params)
     
