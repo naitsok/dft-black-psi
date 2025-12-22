@@ -32,7 +32,7 @@ gw = G0W0(f'{base_dir}pw_wfs_for_g0w0_diag.gpw', # Path to groundstate gpw file
           integrate_gamma='WS',
           frequencies={
               'type': 'nonlinear',
-              'domega0': 0.01,         # frequency grid for dielectric function
+              'domega0': 0.025,         # frequency grid for dielectric function
                                         # calculation, can be smaller for denser grid
               'omega2': 10.0,
           },

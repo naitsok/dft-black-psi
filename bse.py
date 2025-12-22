@@ -39,9 +39,9 @@ bse = BSE(f'{base_dir}pw_wfs_for_g0w0_diag.gpw',
           nbands=50,
           mode='BSE',
           integrate_gamma='sphere',
-          txt='bse_Si.txt')
+          txt='bse.txt')
 
-bse.get_dielectric_function(filename='eps_bse_Si.csv',
+bse.get_dielectric_function(filename='eps_bse.csv',
                             eta=eta,
-                            write_eig='bse_Si_eig.dat',
+                            write_eig='bse_eig.dat',
                             w_w=np.linspace(0.0, 10.0, 10001))

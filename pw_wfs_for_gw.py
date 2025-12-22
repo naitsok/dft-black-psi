@@ -40,7 +40,7 @@ calc = GPAW(mode=PW(expt_params['ecut_stage2']),
             charge=expt_params['charge'],
             occupations=FermiDirac(0.001),
             convergence={'energy':1e-6},
-            parallel={'domain': 1, 'band': 1}, # needed because otherwise error
+            parallel={'domain': 1}, # needed because otherwise error
             txt=f'{base_dir}pw_wfs_for_g0w0.txt')
 
 atoms.calc = calc
