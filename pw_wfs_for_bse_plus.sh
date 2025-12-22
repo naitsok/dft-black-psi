@@ -7,7 +7,7 @@
 #SBATCH --account=project_2016203
 ##SBATCH --mail-type=END #uncomment to get mail
 
-# this script runs a 2*256 cores gpaw job, using hybrid
+# this script runs a 2*128 cores gpaw job, using hybrid
 # MPI/OpenMP parallelization with 4 OpenMP threads per node,
 # requesting 20 hours time.
 # Please experiment with optimum MPI task / OpenMP thread ratio with
