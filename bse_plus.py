@@ -27,16 +27,17 @@ bse_nbands = 60
 rpa_nbands = 130
 w_w = np.linspace(0, 50, 5001)
 
+base_name = 'bse_plus_wfs_fixed'
 base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 
-gap, _, _ = bandgap(GPAW(f'{base_dir}pw_wfs_for_bse_fixed_low.gpw', txt=None), direct=False)
+gap, _, _ = bandgap(GPAW(f'{base_dir}{base_name}_low.gpw', txt=None), direct=False)
 eshift = 1.12 - gap
 
-bseplus = BSEPlus(bse_gpw=f'{base_dir}pw_wfs_for_bse_fixed_low.gpw',
+bseplus = BSEPlus(bse_gpw=f'{base_dir}{base_name}_low.gpw',
                   bse_valence_bands=bse_valence_bands,
                   bse_conduction_bands=bse_conduction_bands,
                   bse_nbands=bse_nbands,
-                  rpa_gpw=f'{base_dir}pw_wfs_for_bse_fixed_high.gpw',
+                  rpa_gpw=f'{base_dir}{base_name}_high.gpw',
                   rpa_nbands=rpa_nbands,
                   w_w=w_w,
                   eshift=eshift,
