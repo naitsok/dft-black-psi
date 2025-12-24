@@ -20,6 +20,10 @@ n_Si = 2
 n_Na = 0
 charge = 0
 nbands = 300
+# bands indices to calculate the G0W0 quasiparticle energies
+# can be only conduction and valence bands
+bands = (0, 8)
+bands_range = bands[1] - bands[0]
 
 base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 # base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
@@ -44,6 +48,7 @@ if world.rank == 0:
 gw = G0W0(f'{base_dir}pw_wfs_for_g0w0_diag.gpw', # Path to groundstate gpw file
           filename=f'{base_dir}pw_wfs_for_g0w0_b{nbands}.ppa',  # filename base for output files
           # kpts=[0], # List of quasiparticle k-point indices
+          bands=(0, 8),
           nbands=nbands, # if None then exptrapolated from ecut
           ecut=150, # Plane wave basis cut-off energy
           nblocks=4, # improves memory distribution
@@ -63,7 +68,7 @@ gw = G0W0(f'{base_dir}pw_wfs_for_g0w0_diag.gpw', # Path to groundstate gpw file
 # self-energy contributions and renormalization factors are returned as a
 # python dictionary object
 result = gw.calculate()
-with paropen(f'{base_dir}g0w0_result_b{nbands}.pkl', 'wb') as f:
+with paropen(f'{base_dir}g0w0_result_nb{nbands}_br{bands_range}.pkl', 'wb') as f:
     pickle.dump(result, f)
 
 # for key in result.keys():
