@@ -22,8 +22,8 @@ charge = 0
 nbands = 300
 # bands indices to calculate the G0W0 quasiparticle energies
 # can be only conduction and valence bands
-bands = (0, 8)
-bands_range = bands[1] - bands[0]
+bands = (3, 5) # last is not included
+bands_range = f'({bands[0]}-{bands[1]-1})'
 
 base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 # base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
@@ -48,8 +48,8 @@ if world.rank == 0:
 gw = G0W0(f'{base_dir}pw_wfs_for_g0w0_diag.gpw', # Path to groundstate gpw file
           filename=f'{base_dir}pw_wfs_for_g0w0_b{nbands}.ppa',  # filename base for output files
           # kpts=[0], # List of quasiparticle k-point indices
-          bands=(0, 8),
-          nbands=nbands, # if None then exptrapolated from ecut
+          bands=bands,
+          # nbands=nbands, # if None then exptrapolated from ecut
           ecut=150, # Plane wave basis cut-off energy
           nblocks=4, # improves memory distribution
           # ecut_extrapolation=True,

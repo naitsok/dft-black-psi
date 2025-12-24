@@ -18,6 +18,7 @@ n_Si = 2
 n_Na = 0
 charge = 0
 
+base_name = 'bse_plus_wfs'
 base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 # base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 
@@ -32,34 +33,32 @@ with paropen(f'{base_dir}expt_params.pkl', 'rb') as f:
     
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 
-
-name_calc = 'calc_TiO2_BSEPlus'
-name_bse_plus = 'fixed_density_calc_TiO2_bse'
-name_rpa = 'fixed_density_calc_TiO2_rpa'
-
 calc = GPAW(mode=PW(expt_params['ecut_stage2']),
             xc='PBE',
             occupations=FermiDirac(width=0.01),
             parallel={'domain': 1, 'band': 1},
             convergence={'bands': 50, 'density': 1e-4,
                          'eigenstates': 4e-07, 'energy': 5e-4},
-            kpts={'density': 8, 'gamma': True, 'even': True},
-            txt=f'{base_dir}pw_wfs_for_bse.txt')
+            kpts={'density': expt_params['ecut_stage2'][0], 'gamma': True, 'even': True},
+            txt=f'{base_dir}{base_name}.txt')
 atoms.calc = calc
 atoms.get_potential_energy()
-calc.write(f'{base_dir}pw_wfs_for_bse.gpw', mode='all')
+calc.write(f'{base_dir}{base_name}.gpw', mode='all')
 
-calc_es = GPAW(f'{base_dir}pw_wfs_for_bse.gpw').fixed_density(
+low_density = expt_params['ecut_stage2'][0] // 2 + 1
+calc_es = GPAW(f'{base_dir}{base_name}.gpw').fixed_density(
     convergence={'bands': 50},
     nbands=60, parallel={'domain': 1},
-    kpts={'density': 6, 'gamma': True, 'even': True},
-    txt=f'{base_dir}pw_wfs_for_bse_fixed_low.txt')
+    kpts={'density': low_density, 'gamma': True, 'even': True},
+    txt=f'{base_dir}{base_name}_fixed_low.txt')
 calc_es.diagonalize_full_hamiltonian(nbands=100)
-calc_es.write(f'{base_dir}pw_wfs_for_bse_fixed_low.gpw', mode='all')
+calc_es.write(f'{base_dir}{base_name}_fixed_low.gpw', mode='all')
 
-calc_es = GPAW(f'{base_dir}pw_wfs_for_bse.gpw').fixed_density(
+high_density = expt_params['ecut_stage2'][0] * 2 - 1
+
+calc_es = GPAW(f'{base_dir}{base_name}.gpw').fixed_density(
     convergence={'bands': 100},
     nbands=240, parallel={'domain': 4},
     kpts={'density': 15, 'gamma': True, 'even': True},
-    txt=f'{base_dir}pw_wfs_for_bse_fixed_high.txt')
-calc_es.write(f'{base_dir}pw_wfs_for_bse_fixed_high.gpw', mode='all')
+    txt=f'{base_dir}{base_name}_fixed_high.txt')
+calc_es.write(f'{base_dir}{base_name}_fixed_high.gpw', mode='all')

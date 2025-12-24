@@ -9,17 +9,19 @@ class NaType:
 
 
 na_type = NaType.BULKSi
+n_Si = 2
+n_Na = 0
 charge = 0
-sc_size = 3
-base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
-base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
 
-dos_pw = np.loadtxt(f'{base_path}pw_dos_q{charge}.dat')
-dos_lcao = np.loadtxt(f'{base_path}lcao_dos_q{charge}.dat')
+base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+
+dos_pw = np.loadtxt(f'{base_dir}dos.dat')
+# dos_lcao = np.loadtxt(f'{base_dir}lcao_dos_q{charge}.dat')
 
 plt.figure(figsize=(10,6))
 plt.plot(dos_pw[:,0], dos_pw[:,1], label='PW DOS', color='blue', linestyle='-')
-plt.plot(dos_lcao[:,0], dos_lcao[:,1], label='LCAO DOS', color='orange', linestyle='-')
+# plt.plot(dos_lcao[:,0], dos_lcao[:,1], label='LCAO DOS', color='orange', linestyle='-')
 plt.axvline(0, color='black', linestyle='--', label='Fermi Level')
 plt.xlabel('Energy [eV]')
 plt.ylabel('Density of States [states/eV]')
