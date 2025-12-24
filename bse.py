@@ -2,7 +2,9 @@ import os
 import shutil
 import numpy as np
 
+from ase.dft.bandgap import bandgap
 from ase.parallel import world
+from gpaw import GPAW
 from gpaw.response.bse import BSE
 from gpaw.response.df import DielectricFunction
 
@@ -19,30 +21,37 @@ charge = 0
 nbands = 300
 ecut = 50
 eta = 0.2
+df_bands = 8
+bse_bands = 50
+bse_valence_bands = range(0, 4)
+bse_conduction_bands = range(4, 8)
 
 base_name = 'g0w0_bse_wfs_diag'
 base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 # base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
-
+gap, _, _ = bandgap(GPAW(f'{base_dir}{base_name}.gpw', txt=None), direct=False)
+eshift = 1.12 - gap
 
 
 df = DielectricFunction(f'{base_dir}{base_name}.gpw',
                         ecut=ecut,
                         frequencies=np.linspace(0, 10, 1001),
-                        nbands=8,
+                        nbands=df_bands,
                         intraband=False,
                         hilbert=False,
                         eta=eta,
+                        eshift=eshift,
                         txt=f'{base_dir}bse_eps_rpa.txt')
 
 df.get_dielectric_function(filename=f'{base_dir}bse_eps_rpa.csv')
 
 bse = BSE(f'{base_dir}{base_name}.gpw',
           ecut=ecut,
-          valence_bands=range(0, 4),
-          conduction_bands=range(4, 8),
-          nbands=50,
+          valence_bands=bse_valence_bands,
+          conduction_bands=bse_conduction_bands,
+          nbands=bse_bands,
           mode='BSE',
+          eshift=eshift,
           integrate_gamma='sphere',
           txt=f'{base_dir}bse.txt')
 
