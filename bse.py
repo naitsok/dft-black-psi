@@ -1,4 +1,8 @@
+import os
+import shutil
 import numpy as np
+
+from ase.parallel import world
 from gpaw.response.bse import BSE
 from gpaw.response.df import DielectricFunction
 
@@ -46,3 +50,11 @@ bse.get_dielectric_function(filename=f'{base_dir}bse_eps.csv',
                             eta=eta,
                             write_eig=f'{base_dir}bse_eig.dat',
                             w_w=np.linspace(0.0, 10.0, 10001))
+
+if world.rank == 0:
+    if os.path.exists('bse.txt'):
+        shutil.move('bse.txt', f'{base_dir}bse.txt')
+    if os.path.exists('bse_eps.csv'):
+        shutil.move('bse_eps.csv', f'{base_dir}bse_eps.csv')
+    if os.path.exists('bse_eig.dat'):
+        shutil.move('bse_eig.dat', f'{base_dir}bse_eig.dat')

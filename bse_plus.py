@@ -1,7 +1,11 @@
-from gpaw import GPAW
+import os
+import shutil
 import numpy as np
-from gpaw.response.bse import BSEPlus
+
 from ase.dft.bandgap import bandgap
+from ase.parallel import world
+from gpaw import GPAW
+from gpaw.response.bse import BSEPlus
 
 
 class NaType:
@@ -44,3 +48,12 @@ bseplus.calculate_chi_wGG(optical=True,
                           bsep_name=f'{base_dir}bse_plus_chi',
                           save_chi_BSE=True,
                           save_chi_RPA=True)
+
+
+if world.rank == 0:
+    if os.path.exists('bse_plus_chi.npy'):
+        shutil.move('bse_plus_chi.npy', f'{base_dir}bse_plus_chi.npy')
+    if os.path.exists('chi_BSE.npy'):
+        shutil.move('chi_BSE.npy', f'{base_dir}chi_BSE.npy')
+    if os.path.exists('chi_RPA.npy'):
+        shutil.move('chi_RPA.npy', f'{base_dir}chi_RPA.npy')
