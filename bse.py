@@ -28,9 +28,9 @@ df = DielectricFunction(f'{base_dir}pw_wfs_for_g0w0_diag.gpw',
                         intraband=False,
                         hilbert=False,
                         eta=eta,
-                        txt='bse_eps_rpa.txt')
+                        txt=f'{base_dir}bse_eps_rpa.txt')
 
-df.get_dielectric_function(filename='bse_eps_rpa.csv')
+df.get_dielectric_function(filename=f'{base_dir}bse_eps_rpa.csv')
 
 bse = BSE(f'{base_dir}pw_wfs_for_g0w0_diag.gpw',
           ecut=ecut,
@@ -39,7 +39,7 @@ bse = BSE(f'{base_dir}pw_wfs_for_g0w0_diag.gpw',
           nbands=50,
           mode='BSE',
           integrate_gamma='sphere',
-          txt='bse.txt')
+          txt=f'{base_dir}bse.txt')
 
 bse.get_dielectric_function(filename=f'{base_dir}bse_eps.csv',
                             eta=eta,

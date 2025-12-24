@@ -1,9 +1,9 @@
 #!/bin/bash -l
 #SBATCH --time=20:00:00
 #SBATCH --partition=medium
-#SBATCH --nodes=1
-#SBATCH --ntasks-per-node=128
-##SBATCH --cpus-per-task=4
+#SBATCH --nodes=2
+#SBATCH --ntasks-per-node=64
+#SBATCH --cpus-per-task=2
 #SBATCH --account=project_2016203
 ##SBATCH --mail-type=END #uncomment to get mail
 
@@ -18,6 +18,6 @@
 
 module load gpaw/25.7.0-omp
 
-# export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
 srun gpaw-python /projappl/project_2016203/dft-black-psi/bse_plus.py
