@@ -62,3 +62,7 @@ calc_es = GPAW(f'{base_dir}{base_name}.gpw').fixed_density(
     kpts={'density': 15, 'gamma': True, 'even': True},
     txt=f'{base_dir}{base_name}_fixed_high.txt')
 calc_es.write(f'{base_dir}{base_name}_fixed_high.gpw', mode='all')
+
+with paropen(f'{base_dir}bse_plus_wfs_info.dat', 'w') as f:
+    print('Low density k-points:', low_density, file=f)
+    print('High density k-points:', high_density, file=f)
