@@ -17,7 +17,7 @@ n_Si = 2
 n_Na = 0
 charge = 0
 
-base_name = 'bse_plus_wfs_fixed_high'
+base_name = 'bse_plus_wfs_fixed_high_diag'
 base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 
 gap, _, _ = bandgap(GPAW(f'{base_dir}{base_name}.gpw', txt=None), direct=False)

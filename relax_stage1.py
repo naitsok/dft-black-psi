@@ -42,7 +42,7 @@ atoms.set_initial_magnetic_moments(len(atoms) * [0])
 calc_dft = GPAW(mode=PW(expt_params['ecut_stage1']),
                 kpts=expt_params['k_stage1'],
                 xc="PBE",
-                basis="dzp",
+                # basis="dzp", # only has meaning in LCAO
                 occupations=FermiDirac(0.01),
                 mixer=mixer,
                 spinpol=True,

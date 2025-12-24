@@ -37,7 +37,7 @@ calc_dft = GPAW(mode=PW(expt_params['ecut_stage2']),
                 kpts={'size': expt_params['k_stage2'],
                       'gamma': True},
                 xc="PBE",
-                basis="dzp",
+                # basis="dzp", # only has meaning in LCAO
                 occupations=FermiDirac(0.01),
                 mixer=mixer,
                 spinpol=True,

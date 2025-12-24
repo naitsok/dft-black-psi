@@ -1,7 +1,7 @@
 #!/bin/bash -l
 #SBATCH --time=20:00:00
 #SBATCH --partition=medium
-#SBATCH --nodes=2
+#SBATCH --nodes=4
 #SBATCH --ntasks-per-node=128
 ##SBATCH --cpus-per-task=4
 #SBATCH --account=project_2016203

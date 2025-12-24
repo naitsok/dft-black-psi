@@ -37,6 +37,7 @@ calc = GPAW(mode=PW(expt_params['ecut_stage2']),
             xc='PBE',
             kpts={'size': expt_params['k_stage2'],
                   'gamma': True},
+            # basis="dzp", # only has meaning in LCAO
             mixer=mixer,
             charge=expt_params['charge'],
             occupations=FermiDirac(0.001),

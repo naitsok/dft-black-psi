@@ -35,6 +35,7 @@ atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 
 calc = GPAW(mode=PW(expt_params['ecut_stage2']),
             xc='PBE',
+            # basis="dzp", # only has meaning in LCAO
             occupations=FermiDirac(width=0.01),
             parallel={'domain': 1, 'band': 1},
             convergence={'bands': 50, 'density': 1e-4,
@@ -62,6 +63,8 @@ calc_es = GPAW(f'{base_dir}{base_name}.gpw').fixed_density(
     kpts={'density': 15, 'gamma': True, 'even': True},
     txt=f'{base_dir}{base_name}_fixed_high.txt')
 calc_es.write(f'{base_dir}{base_name}_fixed_high.gpw', mode='all')
+calc_es.diagonalize_full_hamiltonian(nbands=200)
+calc_es.write(f'{base_dir}{base_name}_fixed_high_diag.gpw', mode='all')
 
 with paropen(f'{base_dir}bse_plus_wfs_info.dat', 'w') as f:
     print('Low density k-points:', low_density, file=f)
