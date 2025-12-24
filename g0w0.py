@@ -23,8 +23,9 @@ nbands = 300
 # bands indices to calculate the G0W0 quasiparticle energies
 # can be only conduction and valence bands
 bands = (3, 5) # last is not included
-bands_range = f'({bands[0]}-{bands[1]-1})'
+bands_name = f'br({bands[0]}-{bands[1]-1})'
 
+base_name = 'g0w0_bse_wfs_diag'
 base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 # base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 
@@ -45,8 +46,8 @@ if world.rank == 0:
                 except FileNotFoundError:
                     pass
 
-gw = G0W0(f'{base_dir}pw_wfs_for_g0w0_diag.gpw', # Path to groundstate gpw file
-          filename=f'{base_dir}pw_wfs_for_g0w0_b{nbands}.ppa',  # filename base for output files
+gw = G0W0(f'{base_dir}{base_name}.gpw', # Path to groundstate gpw file
+          filename=f'{base_dir}pw_wfs_for_g0w0_{bands_name}.ppa',  # filename base for output files
           # kpts=[0], # List of quasiparticle k-point indices
           bands=bands,
           # nbands=nbands, # if None then exptrapolated from ecut
@@ -68,7 +69,7 @@ gw = G0W0(f'{base_dir}pw_wfs_for_g0w0_diag.gpw', # Path to groundstate gpw file
 # self-energy contributions and renormalization factors are returned as a
 # python dictionary object
 result = gw.calculate()
-with paropen(f'{base_dir}g0w0_result_nb{nbands}_br{bands_range}.pkl', 'wb') as f:
+with paropen(f'{base_dir}g0w0_result_{bands_name}.pkl', 'wb') as f:
     pickle.dump(result, f)
 
 # for key in result.keys():
