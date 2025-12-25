@@ -21,6 +21,7 @@ calc = GPAW(mode=PW(expt_params['ecut_stage2']),
             xc='PBE',
             mixer=mixer,
             occupations=FermiDirac(0.001),
+            convergence={'energy':1e-6},
             txt=f'{base_dir}{base_name}.txt')
 
 atoms.calc = calc
