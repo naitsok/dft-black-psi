@@ -8,7 +8,7 @@ from gpaw import GPAW, PW, FermiDirac
 
 
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
-base_dir = base_dir_local
+# base_dir = base_dir_local
 
 base_name = 'linear_wfs'
 
