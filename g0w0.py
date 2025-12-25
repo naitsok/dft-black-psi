@@ -1,7 +1,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from settings import get_current_setup
+from utils import get_current_setup
+from utils.helpers import write_g0w0_bandgap
 
 import os
 import shutil
@@ -42,7 +43,7 @@ if world.rank == 0:
                     pass
 
 gw = G0W0(f'{base_dir}{base_name}.gpw', # Path to groundstate gpw file
-          filename=f'{base_dir}pw_wfs_for_g0w0_{bands_name}.ppa',  # filename base for output files
+          filename=f'{base_dir}g0w0_{bands_name}.ppa',  # filename base for output files
           # kpts=[0], # List of quasiparticle k-point indices
           bands=bands,
           # nbands=nbands, # if None then exptrapolated from ecut
@@ -66,6 +67,7 @@ gw = G0W0(f'{base_dir}{base_name}.gpw', # Path to groundstate gpw file
 result = gw.calculate()
 with paropen(f'{base_dir}g0w0_result_{bands_name}.pkl', 'wb') as f:
     pickle.dump(result, f)
+write_g0w0_bandgap(result, base_dir)
 
 # for key in result.keys():
 #     with paropen(f"{base_dir}pw_g0w0_b{nbands}_{key}.dat", "w") as f:

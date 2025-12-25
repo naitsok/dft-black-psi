@@ -1,7 +1,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from settings import get_current_setup
+from utils import get_current_setup
+from utils.helpers import write_calc_info
 
 from ase.io import read
 from ase.parallel import parprint, paropen
@@ -30,7 +31,8 @@ calc = GPAW(mode=PW(expt_params['ecut_stage2']),
 atoms.calc = calc
 atoms.get_potential_energy()
 calc.write(f'{base_dir}{base_name}.gpw', mode='all')
-
+write_calc_info(calc, base_dir, base_name)
 
 calc.diagonalize_full_hamiltonian()
 calc.write(f'{base_dir}{base_name}_diag.gpw', mode='all')
+write_calc_info(calc, base_dir, f'{base_name}_diag')

@@ -1,7 +1,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from settings import get_current_setup
+from utils import get_current_setup
+from utils.helpers import read_calc_info, get_eshift
 
 import os
 import shutil
@@ -21,14 +22,15 @@ nbands = 300
 ecut = 80
 eta = 0.1
 q_c = [0.0, 0.0, 0.0]
-bse_valence_bands = range(0, 4)
-bse_conduction_bands = range(4, 8)
 bse_nbands = 60
 rpa_nbands = 130
 w_w = np.linspace(0, 50, 5001)
 
-gap, _, _ = bandgap(GPAW(f'{base_dir}{base_name}_low.gpw', txt=None), direct=False)
-eshift = 1.12 - gap
+calc_info = read_calc_info(base_dir, 'bse_plus_wfs')
+bse_valence_bands = range(calc_info['BSE VB range'][0], calc_info['BSE VB range'][1])
+bse_conduction_bands = range(calc_info['BSE CB range'][0], calc_info['BSE CB range'][1])
+
+eshift = get_eshift(base_dir)
 
 bseplus = BSEPlus(bse_gpw=f'{base_dir}{base_name}_low.gpw',
                   bse_valence_bands=bse_valence_bands,

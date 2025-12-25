@@ -1,7 +1,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from settings import get_current_setup
+from utils import get_current_setup
+from utils.helpers import write_calc_info
 
 from ase.filters import FrechetCellFilter
 from ase.io import read
@@ -37,8 +38,6 @@ else:
     
 atoms.calc = calc
 
-atoms.calc = calc
-
 opt = BFGS(FrechetCellFilter(atoms),
            logfile=f'{base_dir}relax_stage2.log',
            trajectory=f'{base_dir}relax_stage2.traj')
@@ -46,10 +45,6 @@ opt = BFGS(FrechetCellFilter(atoms),
 opt.run(fmax=expt_params['fmax_stage2'], steps=200)
 
 e = atoms.get_potential_energy()
-e_per_atom = e / len(atoms)
 calc.write(f'{base_dir}relax_stage2.gpw', mode="all")
 atoms.write(f'{base_dir}relax_atoms_stage2.cif')
-
-with paropen(f'{base_dir}relax_energy_stage2.dat', "w") as f:
-    parprint(f"Total potential energy: {e} eV.", file=f)
-    parprint(f"Total potential energy per atom in supercell: {e_per_atom} eV.", file=f)
+write_calc_info(calc, base_dir, 'relax_stage2', e_pot=e, n_atoms=len(atoms))

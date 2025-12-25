@@ -1,7 +1,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from settings import get_current_setup
+from utils import get_current_setup
+from utils.helpers import get_eshift
 
 import io
 import numpy as np
@@ -17,16 +18,16 @@ base_dir = base_dir_local
 
 pdos_bands = (2, 7) # bands to calculate partial DOS per band, these should be similar to G0W0 bands window
 
-gpaw_file = 'relax_stage2.gpw'
-gpaw_file = 'g0w0_bse_wfs.gpw'
-# gpaw_file = 'g0w0_bse_wfs_diag.gpw'
-# gpaw_file = 'bse_plus_wfs_fixed_low.gpw'
-# gpaw_file = 'linear_wfs.gpw'
+gpaw_file = 'relax_stage2'
+gpaw_file = 'g0w0_bse_wfs'
+gpaw_file = 'g0w0_bse_wfs_diag'
+# gpaw_file = 'bse_plus_wfs_fixed_low'
+# gpaw_file = 'linear_wfs'
 
 base_name = gpaw_file
 
 
-def get_dos(calc, fermi, spin=0, npts=201, width=None, delta=0): # vbm_corr=0, cbm_corr=0):
+def get_dos(calc, fermi, spin=0, npts=201, width=None, eshift=0): # vbm_corr=0, cbm_corr=0):
     """The total DOS.
 
     Fold eigenvalues with Gaussians, and put on an energy grid.
@@ -46,7 +47,7 @@ def get_dos(calc, fermi, spin=0, npts=201, width=None, delta=0): # vbm_corr=0, c
     for k, w in enumerate(w_k):
         eigs = calc.get_eigenvalues(k, spin)
         vbm = np.max(eigs[eigs < fermi])
-        eigs[eigs > vbm] += delta
+        eigs[eigs > vbm] += eshift
         energies[x:x + Nb] = calc.get_eigenvalues(k, spin)
         weights[x:x + Nb] = w
         x += Nb
@@ -61,7 +62,7 @@ e_f = calc.get_fermi_level()
 
 e, dos = get_dos(calc, e_f, spin=0, npts=3001, width=0.1)
 
-with paropen(f'{base_dir}dos.dat', "w") as f:
+with paropen(f'{base_dir}{base_name}_dos.dat', "w") as f:
     buf = io.StringIO()
     np.savetxt(buf, np.column_stack([e - e_f, dos]))
     parprint(buf.getvalue(), file=f)

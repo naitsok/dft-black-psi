@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from settings import get_current_setup
+from utils import get_current_setup
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -24,6 +24,8 @@ def nk2eps(n, k):
 
 bse_rpa = np.loadtxt(f'{base_dir}bse_eps_rpa.csv', delimiter=',')
 bse = np.loadtxt(f'{base_dir}bse_eps.csv', delimiter=',')
+linear = np.loadtxt(f'{base_dir}linear_eps.csv', delimiter=',')
+nk_linear = eps2nk(linear[:, 3], linear[:, 4])
 nk_rpa = eps2nk(bse_rpa[:, 3], bse_rpa[:, 4])
 nk_bse = eps2nk(bse[:, 1], bse[:, 2])
 
@@ -49,6 +51,7 @@ plt.figure()
 plt.plot(bse_rpa[:, 0], nk_rpa[1], label='RPA', lw=2)
 plt.plot(bse[:, 0], nk_bse[1], label='BSE', lw=2)
 plt.plot(bsepl_x, bsepl_nk[1], label='BSE+', lw=2)
+plt.plot(linear[:, 0], nk_linear[1], label='Linear', lw=2)
 plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
 plt.ylabel(r'$\kappa$', size=24)
 plt.xticks(size=20)
@@ -56,6 +59,38 @@ plt.yticks(size=20)
 plt.tight_layout()
 plt.axis([0, 10, None, None])
 plt.legend()
+plt.draw()
+plt.pause(0.1)
+
+
+plt.figure(figsize=(7, 5))
+plt.plot(linear[:, 0], linear[:, 3], '-k', label=r'$\mathrm{Re}\epsilon(\omega)$')
+plt.plot(linear[:, 0], linear[:, 4], '-r', label=r'$\mathrm{Im}\epsilon(\omega)$')
+
+plt.title('Dielectric function of Si')
+plt.legend()
+plt.xlabel('Energy (eV)', fontsize=14)
+plt.ylabel(r'$\epsilon$', fontsize=18)
+
+ax = plt.gca()
+
+
+def y(e):
+    x = linear[:, 0]
+    i = (x < e).sum()
+    return linear[i, 4]
+
+
+# data from G.Kresse, PRB 73, 045112 (2006)
+for name, e in zip("E_0 E_1 E_2 E_0' E_1'".split(),
+                   [2.53, 2.71, 3.72, 3.08, 4.50]):
+    arr = plt.arrow(e, y(e) + 4.0, 0, -3,
+                    width=0.01, head_width=0.1, head_length=1)
+    ax.add_patch(arr)
+    plt.text(e, y(e) + 4, '$' + name + '$')
+
+plt.xlim(0, 6)
+plt.ylim(0, 60)
 plt.draw()
 plt.pause(0.1)
 

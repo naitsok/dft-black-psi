@@ -1,9 +1,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from settings import get_current_setup
-
-import pickle
+from utils import get_current_setup
+from utils.helpers import write_calc_info
 
 from ase.io import read
 from ase.parallel import parprint, paropen
@@ -27,8 +26,9 @@ calc = GPAW(mode=PW(expt_params['ecut_stage2']),
             kpts={'density': expt_params['k_stage2'][0], 'gamma': True, 'even': True},
             txt=f'{base_dir}{base_name}.txt')
 atoms.calc = calc
-atoms.get_potential_energy()
+e = atoms.get_potential_energy()
 calc.write(f'{base_dir}{base_name}.gpw', mode='all')
+write_calc_info(calc, base_dir, base_name, e, len(atoms))
 
 low_density = expt_params['k_stage2'][0] // 2 + 1
 calc_es = GPAW(f'{base_dir}{base_name}.gpw').fixed_density(
@@ -38,6 +38,7 @@ calc_es = GPAW(f'{base_dir}{base_name}.gpw').fixed_density(
     txt=f'{base_dir}{base_name}_fixed_low.txt')
 calc_es.diagonalize_full_hamiltonian(nbands=100)
 calc_es.write(f'{base_dir}{base_name}_fixed_low.gpw', mode='all')
+write_calc_info(calc_es, base_dir, f'{base_name}_fixed_low')
 
 high_density = expt_params['k_stage2'][0] * 2 - 1
 
@@ -47,6 +48,7 @@ calc_es = GPAW(f'{base_dir}{base_name}.gpw').fixed_density(
     kpts={'density': 15, 'gamma': True, 'even': True},
     txt=f'{base_dir}{base_name}_fixed_high.txt')
 calc_es.write(f'{base_dir}{base_name}_fixed_high.gpw', mode='all')
+write_calc_info(calc_es, base_dir, f'{base_name}_fixed_high')
 
 with paropen(f'{base_dir}bse_plus_wfs_info.dat', 'w') as f:
     print('Low density k-points:', low_density, file=f)

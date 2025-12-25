@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from settings import get_current_setup
+from utils import get_current_setup
 
 import numpy as np
 
@@ -17,7 +17,7 @@ base_dir = base_dir_local
 
 gpaw_file = 'relax_stage2.gpw'
 gpaw_file = 'g0w0_bse_wfs.gpw'
-# gpaw_file = 'g0w0_bse_wfs_diag.gpw'
+gpaw_file = 'g0w0_bse_wfs_diag.gpw'
 # gpaw_file = 'bse_plus_wfs_fixed_low.gpw'
 # gpaw_file = 'linear_wfs.gpw'
 

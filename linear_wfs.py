@@ -1,7 +1,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from settings import get_current_setup
+from utils import get_current_setup
+from utils.helpers import write_calc_info
 
 from ase.io import read
 from gpaw import GPAW, PW, FermiDirac
@@ -25,7 +26,7 @@ calc = GPAW(mode=PW(expt_params['ecut_stage2']),
             txt=f'{base_dir}{base_name}.txt')
 
 atoms.calc = calc
-atoms.get_potential_energy()  # get ground state density
+e = atoms.get_potential_energy()  # get ground state density
 
 # Restart Calculation with fixed density and dense kpoint sampling
 high_density = expt_params['k_stage2'][0] * 2 - 1
@@ -34,3 +35,4 @@ calc = calc.fixed_density(
 
 calc.diagonalize_full_hamiltonian(nbands=70)  # diagonalize Hamiltonian
 calc.write(f'{base_dir}{base_name}.gpw', 'all')  # write wavefunctions
+write_calc_info(calc, base_dir, base_name, e, len(atoms))

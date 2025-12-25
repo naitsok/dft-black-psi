@@ -1,7 +1,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from settings import get_current_setup
+from utils import get_current_setup
+from utils.helpers import read_calc_info, get_eshift
 
 import os
 import shutil
@@ -21,18 +22,19 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 nbands = 300
 ecut = 50
 eta = 0.2
-df_bands = 8
+dft_bands = read_calc_info(base_dir, 'g0w0_bse_wfs')['nbands']
 bse_bands = 50
-bse_valence_bands = range(0, 4)
-bse_conduction_bands = range(4, 8)
 
-gap, _, _ = bandgap(GPAW(f'{base_dir}{base_name}.gpw', txt=None), direct=False)
-eshift = 1.12 - gap
+calc_info = read_calc_info(base_dir, base_name)
+bse_valence_bands = range(calc_info['BSE VB range'][0], calc_info['BSE VB range'][1])
+bse_conduction_bands = range(calc_info['BSE CB range'][0], calc_info['BSE CB range'][1])
+
+eshift = get_eshift(base_dir, base_name)
 
 df = DielectricFunction(f'{base_dir}{base_name}.gpw',
                         ecut=ecut,
                         frequencies=np.linspace(0, 10, 1001),
-                        nbands=df_bands,
+                        nbands=dft_bands,
                         intraband=False,
                         hilbert=False,
                         eta=eta,

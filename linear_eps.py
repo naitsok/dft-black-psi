@@ -1,7 +1,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from settings import get_current_setup
+from utils import get_current_setup
+from utils.helpers import get_eshift
 
 from ase.parallel import paropen, world
 from ase.dft.bandgap import bandgap
@@ -15,8 +16,7 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 
 base_name = 'linear_wfs'
 
-gap, _, _ = bandgap(GPAW(f'{base_dir}{base_name}.gpw', txt=None), direct=False)
-eshift = 1.12 - gap
+eshift = get_eshift(base_dir, base_name)
 
 # Getting absorption spectrum
 df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
@@ -45,6 +45,3 @@ with paropen(f'{base_dir}linear_mac_eps.csv', 'w') as f:
     print(f"{'GPAW-linear response'}, {epsNLF:.6f}, {epsLF:.6f}", file=f)
     print(f"{'[1]'}, {epsrefNLF:.6f}, {epsrefLF:.6f}", file=f)
     print(f"{'Exp.'}, {11.9:.6f}, {11.9:.6f}", file=f)
-
-if world.rank == 0:
-    Path(f'{base_dir}{base_name}.gpw').unlink()
