@@ -1,6 +1,8 @@
-import pickle
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from settings import get_current_setup
 
-import ase
 from ase.filters import FrechetCellFilter
 from ase.io import read
 from ase.optimize import BFGS
@@ -9,28 +11,8 @@ from ase.parallel import parprint, paropen
 from gpaw import PW, FermiDirac, Mixer, GPAW, restart
 
 
-class NaType:
-    INTERSTITIAL_TETRAHEDRAL = "int.tetra."
-    SUBSTITUTIONAL = "sub."
-    BULKSi = ""
-
-na_type = NaType.BULKSi
-n_Si = 2
-n_Na = 0
-charge = 0
-
-base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
-# base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
-
-mixer = Mixer(beta=0.15,
-              nmaxold=5,
-              weight=50.0,
-              # spin="fullspin",
-              backend="pulay")
-
-with paropen(f'{base_dir}expt_params.pkl', 'rb') as f:
-    expt_params = pickle.load(f)
-    parprint(expt_params)
+base_dir, base_dir_local, expt_params, mixer = get_current_setup()
+# base_dir = base_dir_local
     
 atoms, calc_restart = restart(f'{base_dir}relax_stage1.gpw')
 calc_dft = GPAW(mode=PW(expt_params['ecut_stage2']),

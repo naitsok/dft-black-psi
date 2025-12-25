@@ -1,27 +1,19 @@
-import pickle
-import io
-import numpy as np
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from settings import get_current_setup
 
-from ase.io import read
+import pickle
+
 from ase.parallel import parprint, paropen
 
 from gpaw import PW, FermiDirac, Mixer, GPAW, restart
 from gpaw.defects import charged_defect_corrections
 
 
-class NaType:
-    INTERSTITIAL_TETRAHEDRAL = "int.tetra."
-    SUBSTITUTIONAL = "sub."
-    BULKSi = ""
-
-na_type = NaType.BULKSi
-n_Si = 2
-n_Na = 0
-charge = 0
-
 base_name = 'core_hole_wfs'
-base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
-# base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+base_dir, base_dir_local, expt_params, mixer = get_current_setup()
+# base_dir = base_dir_local
 
 # Index of the Si atom to host the core hole
 core_atom_index = 0

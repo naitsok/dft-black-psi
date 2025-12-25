@@ -1,24 +1,19 @@
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from settings import get_current_setup
 
-from ase.build import bulk
 from ase.parallel import paropen, world
 from ase.dft.bandgap import bandgap
 
 from gpaw import GPAW, FermiDirac
 from gpaw.response.df import DielectricFunction
 
-class NaType:
-    INTERSTITIAL_TETRAHEDRAL = "int.tetra."
-    SUBSTITUTIONAL = "sub."
-    BULKSi = ""
 
-na_type = NaType.BULKSi
-n_Si = 2
-n_Na = 0
-charge = 0
+base_dir, base_dir_local, expt_params, mixer = get_current_setup()
+# base_dir = base_dir_local
 
-base_name = 'bse_plus_wfs_fixed_high_diag'
-base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+base_name = 'linear_wfs'
 
 gap, _, _ = bandgap(GPAW(f'{base_dir}{base_name}.gpw', txt=None), direct=False)
 eshift = 1.12 - gap

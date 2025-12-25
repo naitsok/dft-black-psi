@@ -12,6 +12,7 @@ class NaType:
     BULKSi = ""
 
 a0 = 5.431
+# -1 means one elecetron is removed so the net charge is positive
 charge_states = [-1, 0, 1]
 
 sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4, 5]

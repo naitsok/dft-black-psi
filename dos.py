@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from settings import get_current_setup
+
 import io
 import numpy as np
 
@@ -6,23 +11,19 @@ from ase.parallel import parprint, paropen
 from gpaw import GPAW
 
 # Can be run on laptop
-# This script to be run after relaxation and alculation of G0W0 qp corrections
+# This script to be run after relaxation and calculation of G0W0 qp corrections
+base_dir, base_dir_local, expt_params, mixer = get_current_setup()
+base_dir = base_dir_local
 
-class NaType:
-    INTERSTITIAL_TETRAHEDRAL = "na.int.tetra."
-    SUBSTITUTIONAL = "na.sub."
-    BULKSi = ""
-
-
-na_type = NaType.BULKSi
-n_Si = 2
-n_Na = 0
-charge = 0
 pdos_bands = (2, 7) # bands to calculate partial DOS per band, these should be similar to G0W0 bands window
 
-base_name = 'bse_plus_wfs_fixed_high'
-base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
-base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+gpaw_file = 'relax_stage2.gpw'
+gpaw_file = 'g0w0_bse_wfs.gpw'
+# gpaw_file = 'g0w0_bse_wfs_diag.gpw'
+# gpaw_file = 'bse_plus_wfs_fixed_low.gpw'
+# gpaw_file = 'linear_wfs.gpw'
+
+base_name = gpaw_file
 
 
 def get_dos(calc, fermi, spin=0, npts=201, width=None, delta=0): # vbm_corr=0, cbm_corr=0):

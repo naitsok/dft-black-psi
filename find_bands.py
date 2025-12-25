@@ -1,7 +1,10 @@
-import pickle
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from settings import get_current_setup
+
 import numpy as np
 
-import ase
 from ase.dft.bandgap import bandgap
 from ase.io import read
 from ase.parallel import parprint, paropen
@@ -9,24 +12,14 @@ from ase.parallel import parprint, paropen
 from gpaw import PW, FermiDirac, Mixer, GPAW, restart
 
 
-class NaType:
-    INTERSTITIAL_TETRAHEDRAL = "int.tetra."
-    SUBSTITUTIONAL = "sub."
-    BULKSi = ""
-
-na_type = NaType.BULKSi
-n_Si = 2
-n_Na = 0
-charge = 0
-
-base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
-base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+base_dir, base_dir_local, expt_params, mixer = get_current_setup()
+base_dir = base_dir_local
 
 gpaw_file = 'relax_stage2.gpw'
-gpaw_file = 'pw_wfs_for_g0w0.gpw'
-# gpaw_file = 'pw_wfs_for_g0w0_diag.gpw'
-# gpaw_file = 'pw_wfs_for_bse.gpw'
-# gpaw_file = 'pw_wfs_for_bse_fixed_low.gpw'
+gpaw_file = 'g0w0_bse_wfs.gpw'
+# gpaw_file = 'g0w0_bse_wfs_diag.gpw'
+# gpaw_file = 'bse_plus_wfs_fixed_low.gpw'
+# gpaw_file = 'linear_wfs.gpw'
 
 calc = GPAW(f'{base_dir}{gpaw_file}', txt=None)
 

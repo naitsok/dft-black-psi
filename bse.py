@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from settings import get_current_setup
+
 import os
 import shutil
 import numpy as np
@@ -9,15 +14,10 @@ from gpaw.response.bse import BSE
 from gpaw.response.df import DielectricFunction
 
 
-class NaType:
-    INTERSTITIAL_TETRAHEDRAL = "int.tetra."
-    SUBSTITUTIONAL = "sub."
-    BULKSi = ""
+base_name = 'g0w0_bse_wfs_diag'
+base_dir, base_dir_local, expt_params, mixer = get_current_setup()
+# base_dir = base_dir_local
 
-na_type = NaType.BULKSi
-n_Si = 2
-n_Na = 0
-charge = 0
 nbands = 300
 ecut = 50
 eta = 0.2
@@ -26,12 +26,8 @@ bse_bands = 50
 bse_valence_bands = range(0, 4)
 bse_conduction_bands = range(4, 8)
 
-base_name = 'g0w0_bse_wfs_diag'
-base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
-# base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
 gap, _, _ = bandgap(GPAW(f'{base_dir}{base_name}.gpw', txt=None), direct=False)
 eshift = 1.12 - gap
-
 
 df = DielectricFunction(f'{base_dir}{base_name}.gpw',
                         ecut=ecut,

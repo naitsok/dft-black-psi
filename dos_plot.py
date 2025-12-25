@@ -1,20 +1,14 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from settings import get_current_setup
+
 import numpy as np
 import matplotlib.pyplot as plt
 
 
-class NaType:
-    INTERSTITIAL_TETRAHEDRAL = "na.int.tetra."
-    SUBSTITUTIONAL = "na.sub."
-    BULKSi = ""
-
-
-na_type = NaType.BULKSi
-n_Si = 2
-n_Na = 0
-charge = 0
-
-base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
-base_dir = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+base_dir, base_dir_local, expt_params, mixer = get_current_setup()
+base_dir = base_dir_local
 
 dos_pw = np.loadtxt(f'{base_dir}dos.dat')
 # dos_lcao = np.loadtxt(f'{base_dir}lcao_dos_q{charge}.dat')
