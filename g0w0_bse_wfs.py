@@ -16,9 +16,9 @@ base_name = 'g0w0_bse_wfs'
     
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 
-calc = GPAW(mode=PW(expt_params['ecut_stage2']),
+calc = GPAW(mode=PW(expt_params['ecut_optics']),
             xc='PBE',
-            kpts={'size': expt_params['k_stage2'],
+            kpts={'size': expt_params['k_optics'],
                   'gamma': True},
             # basis="dzp", # only has meaning in LCAO
             mixer=mixer,

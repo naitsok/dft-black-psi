@@ -16,21 +16,21 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
     
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 
-calc = GPAW(mode=PW(expt_params['ecut_stage2']),
+calc = GPAW(mode=PW(expt_params['ecut_optics']),
             xc='PBE',
             # basis="dzp", # only has meaning in LCAO
             occupations=FermiDirac(width=0.01),
             parallel={'domain': 1, 'band': 1},
             convergence={'bands': 50, 'density': 1e-4,
                          'eigenstates': 4e-07, 'energy': 5e-4},
-            kpts={'density': expt_params['k_stage2'][0], 'gamma': True, 'even': True},
+            kpts={'density': expt_params['k_optics'][0], 'gamma': True, 'even': True},
             txt=f'{base_dir}{base_name}.txt')
 atoms.calc = calc
 e = atoms.get_potential_energy()
 calc.write(f'{base_dir}{base_name}.gpw', mode='all')
 write_calc_info(calc, base_dir, base_name, e, len(atoms))
 
-low_density = expt_params['k_stage2'][0] // 2 + 1
+low_density = expt_params['k_optics'][0] // 2 + 1
 calc_es = GPAW(f'{base_dir}{base_name}.gpw').fixed_density(
     convergence={'bands': 50},
     nbands=60, parallel={'domain': 1},
@@ -40,7 +40,7 @@ calc_es.diagonalize_full_hamiltonian(nbands=100)
 calc_es.write(f'{base_dir}{base_name}_fixed_low.gpw', mode='all')
 write_calc_info(calc_es, base_dir, f'{base_name}_fixed_low')
 
-high_density = expt_params['k_stage2'][0] * 2 - 1
+high_density = expt_params['k_optics'][0] * 2 - 1
 
 calc_es = GPAW(f'{base_dir}{base_name}.gpw').fixed_density(
     convergence={'bands': 100},

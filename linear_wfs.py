@@ -15,8 +15,8 @@ base_name = 'linear_wfs'
 
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 
-low_density = expt_params['k_stage2'][0] // 2 + 1
-calc = GPAW(mode=PW(expt_params['ecut_stage2']),
+low_density = expt_params['k_optics'][0] // 2 + 1
+calc = GPAW(mode=PW(expt_params['ecut_optics']),
             kpts={'density': low_density, 'gamma': True},
             parallel={'band': 1, 'domain': 1},
             xc='PBE',
@@ -29,7 +29,7 @@ atoms.calc = calc
 e = atoms.get_potential_energy()  # get ground state density
 
 # Restart Calculation with fixed density and dense kpoint sampling
-high_density = expt_params['k_stage2'][0] * 2 - 1
+high_density = expt_params['k_optics'][0] * 2 - 1
 calc = calc.fixed_density(
     kpts={'density': high_density, 'gamma': False})  # dense kpoint sampling
 

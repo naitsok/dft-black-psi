@@ -15,7 +15,7 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
     
 atoms = read(f'{base_dir}atoms.cif')
-atoms.rattle(0.005)
+atoms.rattle(0.05)
 # do not magnetize atoms since Si and Na are non-magnetic
 # (no unpaired electrons)
 # atoms.set_initial_magnetic_moments(len(atoms) * [1])
@@ -29,7 +29,10 @@ calc_dft = GPAW(mode=PW(expt_params['ecut_stage1']),
                 mixer=mixer,
                 spinpol=True,
                 charge=expt_params['charge'],
-                convergence={'energy': 1e-6},
+                convergence={
+                    'density': 1e-4,
+                    'forces': 1e-2
+                },
                 # parallel={'domain': 4},
                 txt=f'{base_dir}relax_calc_stage1.txt',
                 )

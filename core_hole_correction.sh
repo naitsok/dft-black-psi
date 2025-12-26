@@ -7,15 +7,6 @@
 #SBATCH --account=project_2016203
 ##SBATCH --mail-type=END #uncomment to get mail
 
-# this script runs a 2*256 cores gpaw job, using hybrid
-# MPI/OpenMP parallelization with 4 OpenMP threads per node,
-# requesting 20 hours time.
-# Please experiment with optimum MPI task / OpenMP thread ratio with
-# your particular input
-
-# Note: only the modules with "-omp" ending supports OpenMP
-# (default version in Mahti is OpenMP enabled)
-
 module load gpaw/25.7.0-omp
 
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK

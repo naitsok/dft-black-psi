@@ -18,20 +18,23 @@ charge_states = [-1, 0, 1]
 sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4, 5]
 cubic_types = [False, False, False, False, True, True, True, True, True]
 
-k_stage1 = [8, 8, 5, 3, 8, 3, 1, 1, 1]
+# atoms: 2, 16, 54, 128, 8, 64, 216, 512, 1000
+k_stage1 = [8, 4, 3, 1, 4, 3, 1, 1, 1]
 ecut_stage1 = 400
-fmax_stage1 = 0.05
+fmax_stage1 = 0.02
 
 
 k_stage2 = [8, 8, 6, 4, 8, 4, 3, 2, 1]
-ecut_stage2 = 600
-fmax_stage2 = 0.015
+fmax_stage2 = 0.01
+
+k_optics = [8, 8, 6, 4, 8, 4, 3, 2, 1]
+ecut_optics = 600
 
 use_dftd3 = False
 
 base_dir = './data/'
 
-for sc_size, cubic, k1, k2 in zip(sc_sizes, cubic_types, k_stage1, k_stage2):
+for sc_size, cubic, k1, k2, ko in zip(sc_sizes, cubic_types, k_stage1, k_stage2, k_optics):
     for charge_state in charge_states:
         for na_type in [NaType.BULKSi, NaType.SUBSTITUTIONAL, NaType.INTERSTITIAL_TETRAHEDRAL]:
         
@@ -83,6 +86,8 @@ for sc_size, cubic, k1, k2 in zip(sc_sizes, cubic_types, k_stage1, k_stage2):
                            'k_stage2': [k2, k2, k2],
                            'ecut_stage2': ecut_stage2,
                            'fmax_stage2': fmax_stage2,
+                           'k_optics': [ko, ko, ko],
+                           'ecut_optics': ecut_optics,
                            'use_dftd3': use_dftd3}
             
             with open(f'{expt_dir}expt_params.pkl', 'wb') as f:
