@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from utils import get_current_setup
-from utils.helpers import write_calc_info
+from utils.helpers import write_calc_info, read_calc_info
 
 from ase.io import read
 from gpaw import GPAW, PW, FermiDirac
@@ -10,6 +10,7 @@ from gpaw import GPAW, PW, FermiDirac
 
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
+relax2_info = read_calc_info(base_dir, 'relax_stage2')
 
 base_name = 'linear_wfs'
 
@@ -33,6 +34,6 @@ high_density = expt_params['k_optics'][0] * 2 - 1
 calc = calc.fixed_density(
     kpts={'density': high_density, 'gamma': False})  # dense kpoint sampling
 
-calc.diagonalize_full_hamiltonian(nbands=70)  # diagonalize Hamiltonian
+calc.diagonalize_full_hamiltonian(nbands=relax2_info['nbands'] + 70)  # diagonalize Hamiltonian
 calc.write(f'{base_dir}{base_name}.gpw', 'all')  # write wavefunctions
 write_calc_info(calc, base_dir, base_name, e, len(atoms))

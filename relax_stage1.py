@@ -30,6 +30,7 @@ calc_dft = GPAW(mode=PW(expt_params['ecut_stage1']),
                 spinpol=True,
                 charge=expt_params['charge'],
                 convergence={
+                    'energy': 1e-4,
                     'density': 1e-4,
                     'forces': 1e-2
                 },

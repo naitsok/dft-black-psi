@@ -25,6 +25,7 @@ fmax_stage1 = 0.02
 
 
 k_stage2 = [8, 8, 6, 4, 8, 4, 3, 2, 1]
+ecut_stage2 = 600
 fmax_stage2 = 0.01
 
 k_optics = [8, 8, 6, 4, 8, 4, 3, 2, 1]

@@ -24,7 +24,7 @@ calc = GPAW(mode=PW(expt_params['ecut_optics']),
             mixer=mixer,
             charge=expt_params['charge'],
             occupations=FermiDirac(0.001),
-            convergence={'energy':1e-6},
+            convergence={'energy': 1e-6},
             parallel={'domain': 1}, # needed because otherwise error
             txt=f'{base_dir}{base_name}.txt')
 
