@@ -27,8 +27,8 @@ def write_calc_info(calc, base_dir, base_name, e_pot=0, n_atoms=1):
     # Identify valence and conduction bands
     vbm = np.where(eps_kavg <= fermi)[0][-1]
     cbm = np.where(eps_kavg > fermi)[0][0]
-    vb_range = (0 if vbm - 6 < 0 else vbm - 6, vbm + 1)
-    cb_range = (cbm, nbands if cbm + 6 > nbands else cbm + 6)
+    vb_range = (int(0 if vbm - 6 < 0 else vbm - 6), int(vbm + 1))
+    cb_range = (int(cbm), int(nbands if cbm + 6 > nbands else cbm + 6))
 
     # bandgap
     direct_bg, _, _ = bandgap(calc, direct=True)
@@ -36,18 +36,18 @@ def write_calc_info(calc, base_dir, base_name, e_pot=0, n_atoms=1):
     
     calc_data = {
         'GPAW file': base_name,
-        'Fermi': fermi,
-        'HOMO': homo,
-        'LUMO': lumo,
-        'VBM': vbm,
-        'CBM': cbm,
-        'nbands': nbands,
+        'Fermi': float(fermi),
+        'HOMO': float(homo),
+        'LUMO': float(lumo),
+        'VBM': int(vbm),
+        'CBM': int(cbm),
+        'nbands': int(nbands),
         'BSE VB range': vb_range,
         'BSE CB range': cb_range,
-        'Direct bandgap': direct_bg,
-        'Indirect bandgap': indirect_bg,
-        'Potential energy': e_pot,
-        'Potential energy per atom': e_pot / n_atoms,
+        'Direct bandgap': float(direct_bg),
+        'Indirect bandgap': float(indirect_bg),
+        'Potential energy': float(e_pot),
+        'Potential energy per atom': float(e_pot / n_atoms),
     }
         
     with paropen(f'{base_dir}calc_data_{base_name}.json', 'w') as f:
@@ -66,8 +66,8 @@ def write_g0w0_bandgap(g0w0_result, base_dir):
     qp_vbmax = np.amax(qp_skn[0, :, 0])  # GW valence band maximum
     qp_gap = qp_cbmin - qp_vbmax         # GW band gap
     qp_gap_data = {
-        'Direct bandgap': qp_skn[0, 0, 1] - qp_skn[0, 0, 0],
-        'Indirect bandgap': qp_gap
+        'Direct bandgap': float(qp_skn[0, 0, 1] - qp_skn[0, 0, 0]),
+        'Indirect bandgap': float(qp_gap)
     }
     
     with paropen(f'{base_dir}g0w0_bandgap.json', 'w') as f:
