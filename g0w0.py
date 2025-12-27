@@ -21,8 +21,8 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 calc_data_diag = read_calc_info(base_dir, base_name)
 
 # nbands may need to be decreased if memory consumption is too large
-# calc_data = read_calc_info(base_dir, 'g0w0_bse_wfs')
-# nbands = calc_data['nbands'] + 300
+calc_data = read_calc_info(base_dir, 'g0w0_bse_wfs')
+nbands = calc_data['nbands'] + 1500
 
 # bands indices to calculate the G0W0 quasiparticle energies
 # can be only conduction and valence bands
@@ -51,7 +51,7 @@ gw = G0W0(f'{base_dir}{base_name}.gpw', # Path to groundstate gpw file
           filename=f'{base_dir}g0w0_{bands_name}.ppa',  # filename base for output files
           # kpts=[0], # List of quasiparticle k-point indices
           bands=bands,
-          # nbands=nbands, # if None then exptrapolated from ecut
+          nbands=nbands, # if None then exptrapolated from ecut
           ecut=150, # Plane wave basis cut-off energy
           nblocks=128, # improves memory distribution, must be less than number of processors (= tasks per node)
           # ecut_extrapolation=True,
