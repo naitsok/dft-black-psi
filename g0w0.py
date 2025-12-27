@@ -18,14 +18,16 @@ from gpaw.response.g0w0 import G0W0
 base_name = 'g0w0_bse_wfs_diag'
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
-calc_data = read_calc_info(base_dir, base_name)
+calc_data_diag = read_calc_info(base_dir, base_name)
 
-# nbands = 300
+# nbands may need to be decreased if memory consumption is too large
+# calc_data = read_calc_info(base_dir, 'g0w0_bse_wfs')
+# nbands = calc_data['nbands'] + 300
+
 # bands indices to calculate the G0W0 quasiparticle energies
 # can be only conduction and valence bands
-bands = (calc_data['VBM'], calc_data['CBM'] + 1) # last is not included
+bands = (calc_data_diag['VBM'], calc_data_diag['CBM'] + 1) # last is not included
 bands_name = f'br({bands[0]}-{bands[1]-1})'
-print(bands_name)
 
 
 # remove old G0W0 output files
@@ -51,7 +53,7 @@ gw = G0W0(f'{base_dir}{base_name}.gpw', # Path to groundstate gpw file
           bands=bands,
           # nbands=nbands, # if None then exptrapolated from ecut
           ecut=150, # Plane wave basis cut-off energy
-          nblocks=4, # improves memory distribution
+          nblocks=128, # improves memory distribution, must be less than number of processors (= tasks per node)
           # ecut_extrapolation=True,
           # do_GW_too=True,
           integrate_gamma='WS',

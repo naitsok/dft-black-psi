@@ -12,9 +12,10 @@ def read_calc_info(base_dir, base_name):
     
 
 
-def write_calc_info(calc, base_dir, base_name, e_pot=0, n_atoms=1):
+def write_calc_info(calc, base_dir, base_name, e_pot=None, n_atoms=None):
     nbands = calc.get_number_of_bands()
     eps = []
+    total_kpts = int(calc.wfs.kd.nibzkpts)
     for i in range(calc.wfs.kd.nibzkpts):
         eps.append(calc.get_eigenvalues(kpt=i))
     eps = np.array(eps)
@@ -34,6 +35,12 @@ def write_calc_info(calc, base_dir, base_name, e_pot=0, n_atoms=1):
     direct_bg, _, _ = bandgap(calc, direct=True)
     indirect_bg, _, _ = bandgap(calc, direct=False)
     
+    # potential energy
+    if e_pot is None:
+        e_pot = calc.get_potential_energy()
+    if n_atoms is None:
+        n_atoms = len(calc.atoms)
+    
     calc_data = {
         'GPAW file': base_name,
         'Fermi': float(fermi),
@@ -42,6 +49,7 @@ def write_calc_info(calc, base_dir, base_name, e_pot=0, n_atoms=1):
         'VBM': int(vbm),
         'CBM': int(cbm),
         'nbands': int(nbands),
+        'total kpts': int(total_kpts),
         'BSE VB range': vb_range,
         'BSE CB range': cb_range,
         'Direct bandgap': float(direct_bg),
