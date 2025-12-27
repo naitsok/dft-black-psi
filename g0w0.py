@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from utils import get_current_setup
-from utils.helpers import write_g0w0_bandgap
+from utils.helpers import write_g0w0_bandgap, read_calc_info
 
 import os
 import shutil
@@ -15,20 +15,23 @@ from ase.parallel import parprint, paropen, world
 from gpaw.response.g0w0 import G0W0
 
 
+base_name = 'g0w0_bse_wfs_diag'
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
+calc_data = read_calc_info(base_dir, base_name)
 
-nbands = 300
+# nbands = 300
 # bands indices to calculate the G0W0 quasiparticle energies
 # can be only conduction and valence bands
-bands = (3, 5) # last is not included
+bands = (calc_data['VBM'], calc_data['CBM'] + 1) # last is not included
 bands_name = f'br({bands[0]}-{bands[1]-1})'
-base_name = 'g0w0_bse_wfs_diag'
+print(bands_name)
+
 
 # remove old G0W0 output files
 if world.rank == 0:
     cwd = os.getcwd()
-    parprint(cwd)
+    print(cwd)
     for f in glob.glob(os.path.join(cwd, '*cache*')):
         if os.path.exists(f):
             if os.path.isdir(f):
