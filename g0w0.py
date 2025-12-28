@@ -21,8 +21,12 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 calc_data_diag = read_calc_info(base_dir, base_name)
 
 # nbands may need to be decreased if memory consumption is too large
-calc_data = read_calc_info(base_dir, 'g0w0_bse_wfs')
-nbands = calc_data['nbands'] + 1500
+# calc_data = read_calc_info(base_dir, 'g0w0_bse_wfs')
+# nbands = calc_data['nbands'] + 1500
+# if nbands > 2500:
+#     nbands = 2500
+# limit number of bands, otherwise too long time to compute
+nbands = 2000
 
 # bands indices to calculate the G0W0 quasiparticle energies
 # can be only conduction and valence bands
