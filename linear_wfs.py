@@ -19,7 +19,7 @@ atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 low_density = expt_params['k_optics'][0] // 2 + 1
 calc = GPAW(mode=PW(expt_params['ecut_optics']),
             kpts={'density': low_density, 'gamma': True},
-            parallel={'band': 1, 'domain': 1},
+            # parallel={'band': 1, 'domain': 1},
             xc='PBE',
             mixer=mixer,
             occupations=FermiDirac(0.001),
