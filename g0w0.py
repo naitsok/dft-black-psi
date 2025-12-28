@@ -57,7 +57,7 @@ gw = G0W0(f'{base_dir}{base_name}.gpw', # Path to groundstate gpw file
           bands=bands,
           nbands=nbands, # if None then exptrapolated from ecut
           ecut=150, # Plane wave basis cut-off energy
-          nblocks=128, # improves memory distribution, must be less than number of processors (= tasks per node)
+          nblocks=64, # improves memory distribution, must be less than number of processors (= tasks per node)
           # ecut_extrapolation=True,
           # do_GW_too=True,
           integrate_gamma='WS',
