@@ -52,7 +52,7 @@ calc_es = GPAW(f'{base_dir}{base_name}.gpw').fixed_density(
     convergence={'bands': relax2_info['nbands'] + 100 },
     nbands=relax2_info['nbands'] + 240,
     parallel={'domain': 4},
-    kpts={'density': 15, 'gamma': True, 'even': True},
+    kpts={'density': high_density, 'gamma': True, 'even': True},
     txt=f'{base_dir}{base_name}_fixed_high.txt')
 calc_es.write(f'{base_dir}{base_name}_fixed_high.gpw', mode='all')
 write_calc_info(calc_es, base_dir, f'{base_name}_fixed_high')

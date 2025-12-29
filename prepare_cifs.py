@@ -19,16 +19,17 @@ sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4, 5]
 cubic_types = [False, False, False, False, True, True, True, True, True]
 
 # atoms: 2, 16, 54, 128, 8, 64, 216, 512, 1000
-k_stage1 = [8, 4, 3, 1, 4, 3, 1, 1, 1]
+k_stage1 = [8, 4, 3, 1, 4, 2, 1, 1, 1]
 ecut_stage1 = 400
 fmax_stage1 = 0.02
 
-
-k_stage2 = [8, 8, 6, 4, 8, 4, 3, 2, 1]
+# old values - too slow k_stage2 = [8, 8, 6, 4, 8, 4, 3, 2, 1]
+k_stage2 = [8, 6, 5, 3, 6, 4, 3, 2, 1]
 ecut_stage2 = 600
 fmax_stage2 = 0.01
 
-k_optics = [8, 8, 6, 4, 8, 4, 3, 2, 1]
+# old values - too memory demanding and slow k_optics = [8, 8, 6, 4, 8, 4, 3, 2, 1]
+k_optics = [8, 6, 5, 3, 6, 4, 3, 2, 1]
 ecut_optics = 600
 
 use_dftd3 = False

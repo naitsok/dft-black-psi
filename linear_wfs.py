@@ -31,8 +31,16 @@ e = atoms.get_potential_energy()  # get ground state density
 
 # Restart Calculation with fixed density and dense kpoint sampling
 high_density = expt_params['k_optics'][0] * 2 - 1
+# This was original version
+# calc = calc.fixed_density(
+#     kpts={'density': high_density, 'gamma': False})  # dense kpoint sampling
+# This one copied from base_plus_wfs.py
 calc = calc.fixed_density(
-    kpts={'density': high_density, 'gamma': False})  # dense kpoint sampling
+    convergence={'bands': relax2_info['nbands'] + 100 },
+    nbands=relax2_info['nbands'] + 240,
+    parallel={'domain': 4},
+    kpts={'density': high_density, 'gamma': True} # , 'even': True},
+)
 
 calc.diagonalize_full_hamiltonian(nbands=relax2_info['nbands'] + 70)  # diagonalize Hamiltonian
 calc.write(f'{base_dir}{base_name}.gpw', 'all')  # write wavefunctions
