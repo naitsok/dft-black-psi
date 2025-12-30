@@ -13,12 +13,11 @@ from ase.parallel import parprint, paropen
 from gpaw import PW, FermiDirac, Mixer, GPAW, restart
 
 
+base_name = 'g0w0_wfs'
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
-base_name = 'g0w0_wfs'
 expt_params['ecut_g0w0_wfs'] = 400
-expt_params['k_g0w0'] = {'size': [6, 6, 6],
-                         'gamma': True},
+expt_params['k_g0w0'] = {'size': [6, 6, 6], 'gamma': True},
 expt_params['converge_g0w0'] = {'energy': 1e-6}
     
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')

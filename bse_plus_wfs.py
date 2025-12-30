@@ -28,7 +28,7 @@ expt_params['converge_bse_plus'] = {'bands': expt_params['bands_bse_plus'],
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 
 calc = GPAW(mode=PW(expt_params['ecut_bse_plus']),
-            kpts={'size': [6, 6, 6], 'gamma': True, 'even': True},
+            kpts=expt_params['k_bse_plus'],
             xc='PBE',
             # basis="dzp", # only has meaning in LCAO
             occupations=FermiDirac(width=0.01),
@@ -49,8 +49,7 @@ calc_es = GPAW(f'{base_dir}{base_name}.gpw').fixed_density(
     nbands=expt_params['bands_bse_plus_low'],
     parallel={'domain': 1},
     kpts=expt_params['k_bse_plus_low'],
-    txt=f'{base_dir}{base_name}_fixed_low.txt'
-)
+    txt=f'{base_dir}{base_name}_fixed_low.txt')
 calc_es.diagonalize_full_hamiltonian(expt_params['bands_bse_plus_low_diag'])
 calc_es.write(f'{base_dir}{base_name}_fixed_low.gpw', mode='all')
 write_calc_info(calc_es, base_dir, f'{base_name}_fixed')
