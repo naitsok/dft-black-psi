@@ -4,44 +4,59 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from utils import get_current_setup
 from utils.helpers import write_calc_info, read_calc_info
 
+import pickle
+import json
+
+from ase.parallel import paropen
 from ase.io import read
 from gpaw import GPAW, PW, FermiDirac
 
 
+base_name = 'linear_wfs'
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
 relax2_info = read_calc_info(base_dir, 'relax_stage2')
 
-base_name = 'linear_wfs'
+expt_params['ecut_linear_wfs'] = 340 # same as default plane-wave cutoff
+expt_params['k_linear_low'] = {'size': [4, 4, 4], 'gamma': True}
+expt_params['converge_linear'] = {'energy':1e-6}
 
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 
-low_density = expt_params['k_optics'][0] // 2 + 1
-calc = GPAW(mode=PW(expt_params['ecut_optics']),
-            kpts={'density': low_density, 'gamma': True},
+calc = GPAW(mode=PW(expt_params['ecut_linear_wfs']),
+            kpts=expt_params['k_linear'],
             # parallel={'band': 1, 'domain': 1},
             xc='PBE',
             mixer=mixer,
             occupations=FermiDirac(0.001),
-            convergence={'energy':1e-6},
+            convergence=expt_params['converge_linear'],
             txt=f'{base_dir}{base_name}.txt')
 
 atoms.calc = calc
 e = atoms.get_potential_energy()  # get ground state density
 
 # Restart Calculation with fixed density and dense kpoint sampling
-high_density = expt_params['k_optics'][0] * 2 - 1
+expt_params['k_linear_high'] = {'size': [11, 11, 11], 'gamma': False}
+expt_params['bands_linear_diag'] = relax2_info['nbands'] + 70
 # This was original version
-# calc = calc.fixed_density(
-#     kpts={'density': high_density, 'gamma': False})  # dense kpoint sampling
+calc = calc.fixed_density(
+    kpts=expt_params['k_linear_high'])  # dense kpoint sampling
+
 # This one copied from base_plus_wfs.py
+'''expt_params['bands_linear_wfs'] = relax2_info['nbands'] + 240
 calc = calc.fixed_density(
     convergence={'bands': relax2_info['nbands'] + 100 },
-    nbands=relax2_info['nbands'] + 240,
+    nbands=expt_params['bands_linear_wfs'],
     parallel={'domain': 4},
-    kpts={'density': high_density, 'gamma': True} # , 'even': True},
-)
+    kpts=expt_params['k_linear_high'] # , 'even': True},
+)'''
 
-calc.diagonalize_full_hamiltonian(nbands=relax2_info['nbands'] + 70)  # diagonalize Hamiltonian
+calc.diagonalize_full_hamiltonian(nbands=expt_params['bands_linear_diag'])  # diagonalize Hamiltonian
 calc.write(f'{base_dir}{base_name}.gpw', 'all')  # write wavefunctions
 write_calc_info(calc, base_dir, base_name, e, len(atoms))
+
+with paropen(f'{base_dir}expt_params.pkl', 'wb') as f:
+    pickle.dump(expt_params, f)
+    
+with paropen(f'{base_dir}expt_params.json', 'w') as f:
+    json.dump(expt_params, f)

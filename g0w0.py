@@ -8,6 +8,7 @@ import os
 import shutil
 import glob
 import pickle
+import json
 import numpy as np
 
 from ase.parallel import parprint, paropen, world
@@ -15,7 +16,7 @@ from ase.parallel import parprint, paropen, world
 from gpaw.response.g0w0 import G0W0
 
 
-base_name = 'g0w0_bse_wfs_diag'
+base_name = 'g0w0_wfs_diag'
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
 calc_data_diag = read_calc_info(base_dir, base_name)
@@ -26,7 +27,8 @@ calc_data_diag = read_calc_info(base_dir, base_name)
 # if nbands > 2500:
 #     nbands = 2500
 # limit number of bands, otherwise too long time to compute
-nbands = 2000
+# nbands = 2000
+expt_params['ecut_g0w0'] = 100
 
 # bands indices to calculate the G0W0 quasiparticle energies
 # can be only conduction and valence bands
@@ -55,8 +57,8 @@ gw = G0W0(f'{base_dir}{base_name}.gpw', # Path to groundstate gpw file
           filename=f'{base_dir}g0w0_{bands_name}.ppa',  # filename base for output files
           # kpts=[0], # List of quasiparticle k-point indices
           bands=bands,
-          nbands=nbands, # if None then exptrapolated from ecut
-          # ecut=150, # Plane wave basis cut-off energy
+          # nbands=nbands, # if None then exptrapolated from ecut
+          ecut=expt_params['ecut_g0w0'], # Plane wave basis cut-off energy
           # nblocks=64, # improves memory distribution, must be less than number of processors (= tasks per node)
           nblocksmax=True,
           # ecut_extrapolation=True,
@@ -64,7 +66,7 @@ gw = G0W0(f'{base_dir}{base_name}.gpw', # Path to groundstate gpw file
           integrate_gamma='WS',
           frequencies={
               'type': 'nonlinear',
-              'domega0': 0.015,         # frequency grid for dielectric function
+              'domega0': 0.025,         # frequency grid for dielectric function, comp. time scales linearly with decrease of domega 0
                                         # calculation, can be smaller for denser grid
               'omega2': 10.0,
           },
@@ -78,6 +80,12 @@ result = gw.calculate()
 with paropen(f'{base_dir}g0w0_result_{bands_name}.pkl', 'wb') as f:
     pickle.dump(result, f)
 write_g0w0_bandgap(result, base_dir)
+
+with paropen(f'{base_dir}expt_params.pkl', 'wb') as f:
+    pickle.dump(expt_params, f)
+    
+with paropen(f'{base_dir}expt_params.json', 'w') as f:
+    json.dump(expt_params, f)
 
 # for key in result.keys():
 #     with paropen(f"{base_dir}pw_g0w0_b{nbands}_{key}.dat", "w") as f:
