@@ -14,7 +14,7 @@ from gpaw import GPAW, PW, FermiDirac
 
 base_name = 'linear_wfs'
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
-base_dir = base_dir_local
+# base_dir = base_dir_local
 relax2_info = read_calc_info(base_dir, 'relax_stage2')
 
 expt_params['ecut_linear_wfs'] = 340 # same as default plane-wave cutoff

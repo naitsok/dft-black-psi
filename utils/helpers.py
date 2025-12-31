@@ -67,9 +67,9 @@ def read_g0w0_bandgap(base_dir):
     if os.path.exists(f'{base_dir}g0w0_bandgap.json'):
         with paropen(f'{base_dir}g0w0_bandgap.json', 'r') as f:
             qp_gap_data = json.load(f)
+        return qp_gap_data['Indirect bandgap']
     else:
-        qp_gap_data = 1.12
-    return qp_gap_data
+        return 1.12
 
             
 def write_g0w0_bandgap(g0w0_result, base_dir):
@@ -90,5 +90,5 @@ def get_eshift(base_dir, base_name):
     calc_data = read_calc_info(base_dir, base_name)
     g0w0_gap = read_g0w0_bandgap(base_dir)
     
-    eshift = g0w0_gap['Indirect bandgap'] - calc_data['Indirect bandgap']
+    eshift = g0w0_gap - calc_data['Indirect bandgap']
     return eshift
