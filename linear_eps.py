@@ -27,7 +27,7 @@ eshift = get_eshift(base_dir, base_name)
 
 expt_params['ecut_linear_eps'] = 100 # default 150
 expt_params['freqs_linear_eps'] = {'type': 'nonlinear',
-                                   'domega0': 0.05, # defaults 0.1 eV
+                                   'domega0': 0.02, # defaults 0.1 eV
                                    'omega2': 10, # default 10 eV
                                    'omegamax': 10, # default 15 eV
                                    }

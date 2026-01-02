@@ -27,7 +27,7 @@ eta = 0.1
 q_c = [0.0, 0.0, 0.0]
 expt_params['bands_bse_plus_eps'] =  relax2_info['nbands'] + 60
 expt_params['bands_bse_plus_rpa'] = relax2_info['nbands'] + 130
-w_w = np.linspace(0, 50, 5001)
+w_w = np.linspace(0, 10, 1001)
 
 calc_info = read_calc_info(base_dir, 'bse_plus_wfs')
 bse_valence_bands = range(calc_info['BSE VB range'][0], calc_info['BSE VB range'][1])
