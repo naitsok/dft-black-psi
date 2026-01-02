@@ -33,7 +33,7 @@ calc_info = read_calc_info(base_dir, 'bse_plus_wfs')
 bse_valence_bands = range(calc_info['BSE VB range'][0], calc_info['BSE VB range'][1])
 bse_conduction_bands = range(calc_info['BSE CB range'][0], calc_info['BSE CB range'][1])
 
-eshift = get_eshift(base_dir)
+eshift = get_eshift(base_dir, base_name)
 
 bseplus = BSEPlus(bse_gpw=f'{base_dir}{base_name}_low.gpw',
                   bse_valence_bands=bse_valence_bands,
