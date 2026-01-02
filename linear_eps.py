@@ -25,7 +25,9 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 
 eshift = get_eshift(base_dir, base_name)
 
-expt_params['ecut_linear_eps'] = 100 # default 150
+expt_params['ecut_linear_eps'] = 150 # default 150
+# when domega0 equals to 0.02 -> always out of memoty but 0.03 memory is just 112 Gb (for Si 16)
+# domega0 = 0.025 uses 1 Tb of memory for 100 eV ecut
 expt_params['freqs_linear_eps'] = {'type': 'nonlinear',
                                    'domega0': 0.02, # defaults 0.1 eV
                                    'omega2': 10, # default 10 eV

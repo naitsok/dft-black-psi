@@ -1,9 +1,9 @@
 #!/bin/bash -l
 #SBATCH --time=20:00:00
 #SBATCH --partition=medium
-#SBATCH --nodes=2
+#SBATCH --nodes=4
 #SBATCH --ntasks-per-node=32
-#SBATCH --cpus-per-task=4
+#SBATCH --cpus-per-task=1
 #SBATCH --account=project_2016203
 ##SBATCH --mail-type=END #uncomment to get mail
 
