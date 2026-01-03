@@ -27,9 +27,6 @@ setup_corehole = {
     core_atom_index: '2p-ch2'
 }
 
-with paropen(f'{base_dir}expt_params.pkl', 'rb') as f:
-    expt_params = pickle.load(f)
-
 atoms = read(f'{base_dir}atoms.cif')
 
 calc1 = GPAW(mode='fd',

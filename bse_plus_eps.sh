@@ -11,4 +11,4 @@ module load gpaw/25.7.0-omp
 
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
-srun gpaw-python /projappl/project_2016203/dft-black-psi/bse_plus.py
+srun gpaw-python /projappl/project_2016203/dft-black-psi/bse_plus_eps.py

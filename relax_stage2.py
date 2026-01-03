@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -24,8 +25,13 @@ expt_params['converge_stage2'] = { 'energy': 1e-6,
                                   'density': 1e-6,
                                   'forces': 1e-4 }
 expt_params['fmax_stage2'] = 0.01
+
+# continue if previous time stage2 did not finish
+if os.path.exists(f'{base_dir}relax_stage2.gpw'):
+    atoms, calc_restart = restart(f'{base_dir}relax_stage2.gpw')
+else:
+    atoms, calc_restart = restart(f'{base_dir}relax_stage1.gpw')
     
-atoms, calc_restart = restart(f'{base_dir}relax_stage1.gpw')
 calc_dft = GPAW(mode=PW(expt_params['ecut_stage2']),
                 kpts=expt_params['k_stage2'],
                 xc="PBE",

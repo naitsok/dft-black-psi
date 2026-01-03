@@ -6,8 +6,6 @@ from utils import get_current_setup
 import matplotlib.pyplot as plt
 import numpy as np
 
-base_dir, base_dir_local, expt_params, mixer = get_current_setup()
-base_dir = base_dir_local
 
 def eps2nk(eps_real, eps_imag):
     # converts epsilon to components of complex ref. ind.
@@ -20,6 +18,75 @@ def nk2eps(n, k):
     eps_real = n ** 2 - k ** 2
     eps_imag = 2 * n * k
     return eps_real, eps_imag
+
+
+base_dir, base_dir_local, expt_params, mixer = get_current_setup()
+base_dir = base_dir_local
+
+sample_dirs = [
+    'si2.na0.q0',
+    'si16.na0.q0',
+]
+
+# BSE plot
+plt.figure(layout='constrained', figsize=(15, 5))
+for sample_dir in sample_dirs:
+    bse = np.loadtxt(f'./data/{sample_dir}/bse_eps.csv', delimiter=',')
+    nk_bse = eps2nk(bse[:, 1], bse[:, 2])
+    
+    plt.subplot(131)
+    plt.plot(bse[:, 0], bse[:, 1], label=sample_dir, lw=2)
+    plt.legend()
+    plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
+    plt.ylabel(r'real($\epsilon$)', size=24)
+    plt.axis([0, 10, None, None])
+    
+    plt.subplot(132)
+    plt.plot(bse[:, 0], bse[:, 2], label=sample_dir, lw=2)
+    plt.legend()
+    plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
+    plt.ylabel(r'imag($\epsilon$)', size=24)
+    plt.axis([0, 10, None, None])
+    
+    plt.subplot(133)
+    plt.plot(bse[:, 0], nk_bse[1], label=sample_dir, lw=2)
+    plt.legend()
+    plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
+    plt.ylabel(r'$\kappa$', size=24)
+    plt.axis([0, 10, None, None])
+plt.suptitle('BSE calculation')
+plt.draw()
+plt.pause(0.1)
+
+# linear plot
+plt.figure(layout='constrained', figsize=(15, 5))
+for sample_dir in sample_dirs:
+    linear = np.loadtxt(f'./data/{sample_dir}/linear_eps.csv', delimiter=',')
+    nk_linear = eps2nk(linear[:, 3], linear[:, 4])
+    
+    plt.subplot(131)
+    plt.plot(linear[:, 0], linear[:, 3], label=sample_dir, lw=2)
+    plt.legend()
+    plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
+    plt.ylabel(r'real($\epsilon$)', size=24)
+    plt.axis([0, 10, None, None])
+    
+    plt.subplot(132)
+    plt.plot(linear[:, 0], linear[:, 4], label=sample_dir, lw=2)
+    plt.legend()
+    plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
+    plt.ylabel(r'imag($\epsilon$)', size=24)
+    plt.axis([0, 10, None, None])
+    
+    plt.subplot(133)
+    plt.plot(linear[:, 0], nk_linear[1], label=sample_dir, lw=2)
+    plt.legend()
+    plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
+    plt.ylabel(r'$\kappa$', size=24)
+    plt.axis([0, 10, None, None])
+plt.suptitle('Linear response')
+plt.draw()
+plt.pause(0.1)
 
 
 bse_rpa = np.loadtxt(f'{base_dir}bse_eps_rpa.csv', delimiter=',')

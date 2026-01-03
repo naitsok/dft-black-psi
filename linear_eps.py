@@ -20,10 +20,14 @@ from gpaw.response.df import DielectricFunction
 # grows linear with k-points
 
 base_name = 'linear_wfs'
+use_eshift = True
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
 
-eshift = get_eshift(base_dir, base_name)
+if use_eshift:
+    eshift = get_eshift(base_dir, base_name)
+else:
+    eshift = 0
 
 expt_params['ecut_linear_eps'] = 150 # default 150
 # when domega0 equals to 0.02 -> always out of memoty but 0.03 memory is just 112 Gb (for Si 16)
@@ -40,7 +44,7 @@ df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
                         frequencies=expt_params['freqs_linear_eps'],
                         ecut=expt_params['ecut_linear_eps'],
                         eshift=eshift)
-df.get_dielectric_function(filename=f'{base_dir}linear_eps.csv')
+df.get_dielectric_function(filename=f'{base_dir}linear_eps_eshift_{use_eshift}.csv')
 # literalinclude2
 # Getting macroscopic constant
 df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
@@ -63,7 +67,7 @@ with paropen(f'{base_dir}expt_params.pkl', 'wb') as f:
 with paropen(f'{base_dir}expt_params.json', 'w') as f:
     json.dump(expt_params, f)
 
-with paropen(f'{base_dir}linear_mac_eps.csv', 'w') as f:
+with paropen(f'{base_dir}linear_mac_eps_{use_eshift}.csv', 'w') as f:
     print(' , Without LFE, With LFE', file=f)
     print(f"{'GPAW-linear response'}, {epsNLF:.6f}, {epsLF:.6f}", file=f)
     print(f"{'[1]'}, {epsrefNLF:.6f}, {epsrefLF:.6f}", file=f)

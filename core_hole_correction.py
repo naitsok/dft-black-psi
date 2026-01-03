@@ -18,10 +18,6 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # Index of the Si atom to host the core hole
 core_atom_index = 0
 epsilon = 11.7
-
-with paropen(f'{base_dir}expt_params.pkl', 'rb') as f:
-    expt_params = pickle.load(f)
-    
     
 calc_gs = GPAW(f'{base_dir}{base_name}_gs.gpw', txt=None)
 calc_ch = GPAW(f'{base_dir}{base_name}_ch.gpw', txt=None)

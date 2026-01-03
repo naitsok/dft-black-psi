@@ -18,6 +18,7 @@ from gpaw.response.df import DielectricFunction
 
 
 base_name = 'bse_wfs_diag'
+use_eshift = True
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
 
@@ -31,20 +32,25 @@ calc_info = read_calc_info(base_dir, base_name)
 bse_valence_bands = range(calc_info['BSE VB range'][0], calc_info['BSE VB range'][1])
 bse_conduction_bands = range(calc_info['BSE CB range'][0], calc_info['BSE CB range'][1])
 
-eshift = get_eshift(base_dir, base_name)
-
+if use_eshift:
+    eshift = get_eshift(base_dir, base_name)
+else:
+    eshift = 0
+    
+df_freqs = np.linspace(0, 10, 1001)
 df = DielectricFunction(f'{base_dir}{base_name}.gpw',
                         ecut=expt_params['ecut_bse_eps'],
-                        frequencies=np.linspace(0, 10, 1001),
+                        frequencies=df_freqs,
                         nbands=dft_bands,
                         intraband=False,
                         hilbert=False,
                         eta=eta,
                         eshift=eshift,
-                        txt=f'{base_dir}bse_eps_rpa.txt')
+                        txt=f'{base_dir}bse_eps_rpa_eshift_{use_eshift}.txt')
 
-df.get_dielectric_function(filename=f'{base_dir}bse_eps_rpa.csv')
+df.get_dielectric_function(filename=f'{base_dir}bse_eps_rpa_eshift_{use_eshift}.csv')
 
+bse_w_w = np.linspace(0.0, 10.0, 10001)
 bse = BSE(f'{base_dir}{base_name}.gpw',
           ecut=expt_params['ecut_bse_eps'],
           valence_bands=bse_valence_bands,
@@ -53,12 +59,12 @@ bse = BSE(f'{base_dir}{base_name}.gpw',
           mode='BSE',
           eshift=eshift,
           integrate_gamma='sphere',
-          txt=f'{base_dir}bse.txt')
+          txt=f'{base_dir}bse_eshift_{use_eshift}.txt')
 
-bse.get_dielectric_function(filename=f'{base_dir}bse_eps.csv',
+bse.get_dielectric_function(filename=f'{base_dir}bse_eps_eshift_{use_eshift}.csv',
                             eta=eta,
-                            write_eig=f'{base_dir}bse_eig.dat',
-                            w_w=np.linspace(0.0, 10.0, 10001))
+                            write_eig=f'{base_dir}bse_eig_eshift_{use_eshift}.dat',
+                            w_w=bse_w_w)
 
 with paropen(f'{base_dir}expt_params.pkl', 'wb') as f:
     pickle.dump(expt_params, f)
@@ -67,9 +73,9 @@ with paropen(f'{base_dir}expt_params.json', 'w') as f:
     json.dump(expt_params, f)
 
 if world.rank == 0:
-    if os.path.exists('bse.txt'):
-        shutil.move('bse.txt', f'{base_dir}bse.txt')
-    if os.path.exists('bse_eps.csv'):
-        shutil.move('bse_eps.csv', f'{base_dir}bse_eps.csv')
-    if os.path.exists('bse_eig.dat'):
-        shutil.move('bse_eig.dat', f'{base_dir}bse_eig.dat')
+    if os.path.exists(f'bse_eshift_{use_eshift}.txt'):
+        shutil.move(f'bse_eshift_{use_eshift}.txt', f'{base_dir}bse_eshift_{use_eshift}.txt')
+    if os.path.exists(f'bse_eps_eshift_{use_eshift}.csv'):
+        shutil.move(f'bse_eps_eshift_{use_eshift}.csv', f'{base_dir}bse_eps_eshift_{use_eshift}.csv')
+    if os.path.exists(f'bse_eig_eshift_{use_eshift}.dat'):
+        shutil.move(f'bse_eig_eshift_{use_eshift}.dat', f'{base_dir}bse_eig_eshift_{use_eshift}.dat')
