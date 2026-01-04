@@ -25,9 +25,9 @@ calc_ch = GPAW(f'{base_dir}{base_name}_ch.gpw', txt=None)
 elc = charged_defect_corrections(calc_pristine=calc_gs,
                                     calc_defect=calc_ch,
                                     defect_index=core_atom_index,
-                                    charge=0.5,
+                                    charge=1,
                                     epsilon=epsilon)
 e_fnv = elc.calculate_correction()
 
-with paropen(f'{base_dir}core_hole_unccorrected.dat', 'a') as f:
+with paropen(f'{base_dir}core_hole.dat', 'a') as f:
     print('FNV correction (eV):', e_fnv, file=f)

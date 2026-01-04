@@ -4,54 +4,91 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from utils import get_current_setup
 
 import pickle
+import numpy as np
 
 from ase.io import read
+from ase.neighborlist import neighbor_list
 from ase.parallel import parprint, paropen
 
+from gpaw.defects import charged_defect_corrections
 from gpaw import PW, FermiDirac, Mixer, GPAW, setup_paths
 setup_paths.insert(0, './datasets')
 setup_paths.insert(0, '/projappl/project_2016203/dft-black-psi/datasets')
 
 
 base_name = 'core_hole_wfs'
+epsilon = 11.7
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
 
-# Index of the Si atom to host the core hole
-setup_si = {'Si': '2p'}
-#
-core_atom_index = 0
-# Define half core hole for Si 2p
-setup_corehole = {
-    # 'Si': '2p',
-    core_atom_index: '2p-ch2'
-}
+# Core hole setup
+# setup_si = {'Si': '2p'}
 
 atoms = read(f'{base_dir}atoms.cif')
 
-calc1 = GPAW(mode='fd',
-             h=0.2,
-             txt=f'{base_dir}{base_name}_gs.txt',
-             xc='PBE')
-atoms.calc = calc1
-e_gs = atoms.get_potential_energy() + calc1.get_reference_energy()
+# Getting atom indices to calculate core hole energy for
+core_hole_indices = []
+core_hole_dist = []
+if expt_params['n_Na'] == 0:
+    # Calculate core hole for a Si atom closes to the supercell center
+    # Get supercell center (Cartesian coordinates)
+    center = atoms.get_cell().sum(axis=0) / 2
+    # Find atom closest to the center
+    distances = [np.linalg.norm(atom.position - center) for atom in atoms]
+    core_hole_indices.append(np.argmin(distances))
+    core_hole_dist.append(np.float64(0))
+else:
+    # Find Na atom and get Si indices close to it
+    na_idx = int(np.where(np.array(atoms.get_chemical_symbols()) == 'Na')[0][0])
+    i_idx, j_idx, dist = neighbor_list('ijd', atoms, cutoff=4.0)
+    unique_si_dist, unique_si_idx = np.unique(dist.round(decimals=6)[i_idx == na_idx], return_index=True)
+    
+    core_hole_indices.append(j_idx[i_idx == na_idx][unique_si_idx])
+    core_hole_dist.append(dist.round(decimals=6)[i_idx == na_idx][unique_si_idx])
+    # also append the 0 Si atom as the most distant from Na defect for large supercells
+    core_hole_indices.insert(0, np.int64(0))
+    core_hole_dist.insert(0, atoms.get_distance(0, na_idx).round(decimals=6))
 
-calc2 = GPAW(mode='fd',
-             h=0.2,
-             txt=f'{base_dir}{base_name}_ch.txt',
-             xc='PBE',
-             charge=-1,
-             spinpol=True,
-             occupations=FermiDirac(0.0, fixmagmom=True),
-             setups=setup_corehole)
-atoms[core_atom_index].magmom = 1
-atoms.calc = calc2
-e_ch = atoms.get_potential_energy() + calc2.get_reference_energy()
 
-with paropen(f'{base_dir}core_hole_unccorrected.dat', 'w') as f:
-    print('Ground state potential energy (eV):', e_gs, file=f)
-    print('Core hole potential energy (eV):', e_ch, file=f)
-    print('Core hole binding energy (eV):', e_ch - e_gs, file=f)
+for i, core_hole_idx in enumerate(core_hole_indices):
+    core_hole_setup = {# 'Si': '2p',
+                       core_hole_idx: '2p-ch2'}
+
+    calc_gs = GPAW(mode='fd',
+                h=0.2,
+                txt=f'{base_dir}{base_name}_gs.txt',
+                xc='PBE')
+    atoms.calc = calc_gs
+    e_gs = atoms.get_potential_energy() + calc_gs.get_reference_energy()
+    # calc_gs.write(f'{base_dir}{base_name}_gs.gpw', mode='all')
+
+    calc_ch = GPAW(mode='fd',
+                h=0.2,
+                txt=f'{base_dir}{base_name}_ch.txt',
+                xc='PBE',
+                charge=-1,
+                spinpol=True,
+                occupations=FermiDirac(0.0, fixmagmom=True),
+                setups=core_hole_setup)
+    atoms[core_hole_idx].magmom = 1
+    atoms.calc = calc_ch
+    e_ch = atoms.get_potential_energy() + calc_ch.get_reference_energy()
+    # calc_ch.write(f'{base_dir}{base_name}_ch.gpw', mode='all')
+
+    elc = charged_defect_corrections(calc_pristine=calc_gs,
+                                    calc_defect=calc_ch,
+                                    defect_index=core_hole_idx,
+                                    charge=1,
+                                    epsilon=epsilon)
+    e_fnv = elc.calculate_correction()
+
+    with paropen(f'{base_dir}core_hole.dat', 'w') as f:
+        print('Si atom index: ', core_hole_idx, file=f)
+        print('Si--Na distance: ', core_hole_dist[i], file=f)
+        print('\tGround state potential energy (eV):', e_gs, file=f)
+        print('\tCore hole potential energy (eV):', e_ch, file=f)
+        print('\tCore hole binding energy (eV):', e_ch - e_gs, file=f)
+        print('\tFNV correction (eV):', e_fnv, file=f)
 
 # atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 # calc = GPAW(mode=PW(expt_params['ecut_stage2']),
