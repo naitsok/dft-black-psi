@@ -50,8 +50,8 @@ else:
 
 
 for i, core_hole_idx in enumerate(core_hole_indices):
-    i = 0
-    core_hole_idx = 0
+    # i = 0
+    # core_hole_idx = 0
     core_hole_setup = { core_hole_idx: '2p-ch2'}
     
     atoms = read(f'{base_dir}atoms.cif')
@@ -83,6 +83,9 @@ for i, core_hole_idx in enumerate(core_hole_indices):
     e_corrected = elc.calculate_corrected_formation_energy()
     elc_data = elc.collect_electrostatic_data()
     """
+    
+    atoms.calc = None
+    del calc_ch; del calc_gs; del atoms
     
     if i == 0:
         file_format = 'w'
