@@ -19,36 +19,60 @@ def nk2eps(n, k):
     eps_imag = 2 * n * k
     return eps_real, eps_imag
 
+def get_bse_plus(base_dir, energies, n_points, use_eshift=False):
+    w_w = []
+    eps_real = []
+    eps_imag = []
+    for e in energies:
+        w_w.append(np.linspace(e, e + 1, n_points))
+        eps = np.load(f'{base_dir}bse_plus_chi_e{e}_eshift_{use_eshift}.npy')
+        eps = 1 - np.pi * 4 * eps[:, 0, 0]
+        eps_real.append(eps.real)
+        eps_imag.append(eps.imag)
+    w_w = np.concatenate(w_w, axis=0)
+    eps_real = np.concatenate(eps_real, axis=0)
+    eps_imag = np.concatenate(eps_imag, axis=0)
+    
+    return w_w, eps_real, eps_imag
 
+
+use_eshift = False
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 base_dir = base_dir_local
 
 sample_dirs = [
-    'si2.na0.q0',
+    # 'si2.na0.q0',
     'si16.na0.q0',
 ]
 
 # BSE plot
-plt.figure(layout='constrained', figsize=(15, 5))
+plt.figure(layout='constrained', figsize=(16, 4))
 for sample_dir in sample_dirs:
-    bse = np.loadtxt(f'./data/{sample_dir}/bse_eps.csv', delimiter=',')
+    bse = np.loadtxt(f'./data/{sample_dir}/bse_eps_eshift_{use_eshift}.csv', delimiter=',')
     nk_bse = eps2nk(bse[:, 1], bse[:, 2])
     
-    plt.subplot(131)
+    plt.subplot(141)
     plt.plot(bse[:, 0], bse[:, 1], label=sample_dir, lw=2)
     plt.legend()
     plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
     plt.ylabel(r'real($\epsilon$)', size=24)
     plt.axis([0, 10, None, None])
     
-    plt.subplot(132)
+    plt.subplot(142)
     plt.plot(bse[:, 0], bse[:, 2], label=sample_dir, lw=2)
     plt.legend()
     plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
     plt.ylabel(r'imag($\epsilon$)', size=24)
     plt.axis([0, 10, None, None])
     
-    plt.subplot(133)
+    plt.subplot(143)
+    plt.plot(bse[:, 0], nk_bse[0], label=sample_dir, lw=2)
+    plt.legend()
+    plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
+    plt.ylabel(r'$n$', size=24)
+    plt.axis([0, 10, None, None])
+    
+    plt.subplot(144)
     plt.plot(bse[:, 0], nk_bse[1], label=sample_dir, lw=2)
     plt.legend()
     plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
@@ -61,24 +85,31 @@ plt.pause(0.1)
 # linear plot
 plt.figure(layout='constrained', figsize=(15, 5))
 for sample_dir in sample_dirs:
-    linear = np.loadtxt(f'./data/{sample_dir}/linear_eps.csv', delimiter=',')
+    linear = np.loadtxt(f'./data/{sample_dir}/linear_eps_eshift_{use_eshift}.csv', delimiter=',')
     nk_linear = eps2nk(linear[:, 3], linear[:, 4])
     
-    plt.subplot(131)
+    plt.subplot(141)
     plt.plot(linear[:, 0], linear[:, 3], label=sample_dir, lw=2)
     plt.legend()
     plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
     plt.ylabel(r'real($\epsilon$)', size=24)
     plt.axis([0, 10, None, None])
     
-    plt.subplot(132)
+    plt.subplot(142)
     plt.plot(linear[:, 0], linear[:, 4], label=sample_dir, lw=2)
     plt.legend()
     plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
     plt.ylabel(r'imag($\epsilon$)', size=24)
     plt.axis([0, 10, None, None])
     
-    plt.subplot(133)
+    plt.subplot(143)
+    plt.plot(linear[:, 0], nk_linear[0], label=sample_dir, lw=2)
+    plt.legend()
+    plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
+    plt.ylabel(r'$n$', size=24)
+    plt.axis([0, 10, None, None])
+    
+    plt.subplot(144)
     plt.plot(linear[:, 0], nk_linear[1], label=sample_dir, lw=2)
     plt.legend()
     plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
@@ -88,8 +119,45 @@ plt.suptitle('Linear response')
 plt.draw()
 plt.pause(0.1)
 
+# BSE+ plot
+plt.figure(layout='constrained', figsize=(15, 5))
+for sample_dir in sample_dirs:
+    eps_bse_plus = get_bse_plus(f'./data/{sample_dir}/', range(10), 101, use_eshift=use_eshift)
+    nk_bse_plus = eps2nk(eps_bse_plus[1], eps_bse_plus[2])
+    
+    plt.subplot(141)
+    plt.plot(eps_bse_plus[0], eps_bse_plus[1], label=sample_dir, lw=2)
+    plt.legend()
+    plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
+    plt.ylabel(r'real($\epsilon$)', size=24)
+    plt.axis([0, 10, None, None])
+    
+    plt.subplot(142)
+    plt.plot(eps_bse_plus[0], eps_bse_plus[2], label=sample_dir, lw=2)
+    plt.legend()
+    plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
+    plt.ylabel(r'imag($\epsilon$)', size=24)
+    plt.axis([0, 10, None, None])
+    
+    plt.subplot(143)
+    plt.plot(eps_bse_plus[0], nk_bse_plus[0], label=sample_dir, lw=2)
+    plt.legend()
+    plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
+    plt.ylabel(r'$n$', size=24)
+    plt.axis([0, 10, None, None])
+    
+    plt.subplot(144)
+    plt.plot(eps_bse_plus[0], nk_bse_plus[1], label=sample_dir, lw=2)
+    plt.legend()
+    plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
+    plt.ylabel(r'$\kappa$', size=24)
+    plt.axis([0, 10, None, None])
+plt.suptitle('BSE+ response')
+plt.draw()
+plt.pause(0.1)
 
-bse_rpa = np.loadtxt(f'{base_dir}bse_eps_rpa.csv', delimiter=',')
+
+"""bse_rpa = np.loadtxt(f'{base_dir}bse_eps_rpa.csv', delimiter=',')
 bse = np.loadtxt(f'{base_dir}bse_eps.csv', delimiter=',')
 linear = np.loadtxt(f'{base_dir}linear_eps.csv', delimiter=',')
 nk_linear = eps2nk(linear[:, 3], linear[:, 4])
@@ -101,7 +169,7 @@ bsepl_eps = 1 - np.pi * 4 * bsepl_data[:, 0, 0]
 bsepl_x = np.linspace(0, 50, 5001)
 bsepl_nk = eps2nk(bsepl_eps.real, bsepl_eps.imag)
 
-"""plt.figure()
+plt.figure()
 plt.plot(bse_rpa[:, 0], bse_rpa[:, 4], label='RPA', lw=2)
 plt.plot(bse[:, 0], bse[:, 2], label='BSE', lw=2)
 plt.xlabel(r'$\hbar\omega\;[eV]$', size=24)
@@ -112,7 +180,7 @@ plt.tight_layout()
 # plt.axis([2.0, 6.0, None, None])
 plt.legend()
 plt.draw()
-plt.pause(0.1)"""
+plt.pause(0.1)
 
 plt.figure()
 plt.plot(bse_rpa[:, 0], nk_rpa[1], label='RPA', lw=2)
@@ -159,6 +227,6 @@ for name, e in zip("E_0 E_1 E_2 E_0' E_1'".split(),
 plt.xlim(0, 6)
 plt.ylim(0, 60)
 plt.draw()
-plt.pause(0.1)
+plt.pause(0.1)"""
 
 input()

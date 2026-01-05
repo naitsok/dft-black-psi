@@ -63,7 +63,7 @@ for calc_path in calc_paths:
         calc = GPAW(f'{base_dir}{base_name}.gpw')
         e_f = calc.get_fermi_level()
         
-        e_shifted, dos_shifted = get_dos(calc, e_f, spin=0, npts=3001, width=0.1)
+        e_shifted, dos_shifted = get_dos(calc, e_f, spin=0, npts=3001, width=0.1, eshift=eshift)
         with paropen(f'{base_dir}{base_name}_dos_shifted.dat', "w") as f:
             buf = io.StringIO()
             np.savetxt(buf, np.column_stack([e_shifted - e_f, dos_shifted]))
