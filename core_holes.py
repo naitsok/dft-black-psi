@@ -4,13 +4,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from utils import get_current_setup
 
 import pickle
+import json
 import numpy as np
 
 from ase.io import read
 from ase.neighborlist import neighbor_list
 from ase.parallel import parprint, paropen
 
-from gpaw.defects.electrostatics import charged_defect_corrections
+from gpaw.defects import ElectrostaticCorrections
 from gpaw import PW, FermiDirac, Mixer, GPAW, setup_paths
 setup_paths.insert(0, './datasets')
 setup_paths.insert(0, '/projappl/project_2016203/dft-black-psi/datasets')
@@ -75,12 +76,10 @@ for i, core_hole_idx in enumerate(core_hole_indices):
     e_ch = atoms.get_potential_energy() + calc_ch.get_reference_energy()
     # calc_ch.write(f'{base_dir}{base_name}_ch.gpw', mode='all')
 
-    elc = charged_defect_corrections(calc_pristine=calc_gs,
-                                    calc_defect=calc_ch,
-                                    defect_index=core_hole_idx,
-                                    charge=1,
-                                    epsilon=epsilon)
-    e_fnv = elc.calculate_correction()
+    elc = ElectrostaticCorrections(calc_gs, calc_ch, q=1)
+    e_uncorrected = elc.calculate_uncorrected_formation_energy()
+    e_corrected = elc.calculate_corrected_formation_energy()
+    elc_data = elc.collect_electrostatic_data()
 
     with paropen(f'{base_dir}core_hole.dat', 'w') as f:
         print('Si atom index: ', core_hole_idx, file=f)
@@ -88,7 +87,11 @@ for i, core_hole_idx in enumerate(core_hole_indices):
         print('\tGround state potential energy (eV):', e_gs, file=f)
         print('\tCore hole potential energy (eV):', e_ch, file=f)
         print('\tCore hole binding energy (eV):', e_ch - e_gs, file=f)
-        print('\tFNV correction (eV):', e_fnv, file=f)
+        print('\tUncorrected formation energy (eV):', e_uncorrected, file=f)
+        print('\tCorrected formation energy (eV):', e_corrected, file=f)
+        for key in elc_data:
+            elc_data[key] = float(elc_data[key])
+        print('\tData: ', json.dumps(elc_data))
 
 # atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 # calc = GPAW(mode=PW(expt_params['ecut_stage2']),
