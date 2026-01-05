@@ -53,6 +53,7 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 calc_names = glob.glob(f'{base_dir}*.gpw')
 for calc_name in calc_names:
     base_name = calc_name.rstrip('.gpw')
+    parprint(base_dir, base_name)
     
     if os.path.exists(f'{base_dir}calc_data_{base_name}.json'): 
     
