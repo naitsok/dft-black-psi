@@ -10,7 +10,7 @@ from ase.io import read
 from ase.neighborlist import neighbor_list
 from ase.parallel import parprint, paropen
 
-from gpaw.defects import charged_defect_corrections
+from gpaw.defects.electrostatics import charged_defect_corrections
 from gpaw import PW, FermiDirac, Mixer, GPAW, setup_paths
 setup_paths.insert(0, './datasets')
 setup_paths.insert(0, '/projappl/project_2016203/dft-black-psi/datasets')
