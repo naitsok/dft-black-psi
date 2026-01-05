@@ -9,6 +9,7 @@ import os
 import glob
 import numpy as np
 
+from pathlib import Path
 from ase.parallel import parprint, paropen
 
 from gpaw import GPAW
@@ -50,9 +51,9 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # pdos_bands = (2, 7) # bands to calculate partial DOS per band, these should be similar to G0W0 bands window
 
 # get density of states for all the GPAW calulators found
-calc_names = glob.glob(f'{base_dir}*.gpw')
-for calc_name in calc_names:
-    base_name = calc_name.rstrip('.gpw')
+calc_paths = glob.glob(f'{base_dir}*.gpw')
+for calc_path in calc_paths:
+    base_name = Path(calc_path).stem
     parprint(base_dir, base_name)
     
     if os.path.exists(f'{base_dir}calc_data_{base_name}.json'): 
