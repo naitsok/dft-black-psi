@@ -36,7 +36,7 @@ def get_bse_plus(base_dir, energies, n_points, use_eshift=False):
     return w_w, eps_real, eps_imag
 
 
-use_eshift = False
+use_eshift = True
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 base_dir = base_dir_local
 
