@@ -76,7 +76,7 @@ for i, core_hole_idx in enumerate(core_hole_indices):
     e_ch = atoms.get_potential_energy() + calc_ch.get_reference_energy()
     # calc_ch.write(f'{base_dir}{base_name}_ch.gpw', mode='all')
 
-    elc = ElectrostaticCorrections(calc_gs, calc_ch, q=1)
+    elc = ElectrostaticCorrections(calc_gs, calc_ch, q=1, sigma=0.5)
     e_uncorrected = elc.calculate_uncorrected_formation_energy()
     e_corrected = elc.calculate_corrected_formation_energy()
     elc_data = elc.collect_electrostatic_data()
