@@ -64,12 +64,16 @@ def write_calc_info(calc, base_dir, base_name, e_pot=None, n_atoms=None):
             
             
 def read_g0w0_bandgap(base_dir):
+    """
     if os.path.exists(f'{base_dir}g0w0_bandgap.json'):
         with paropen(f'{base_dir}g0w0_bandgap.json', 'r') as f:
             qp_gap_data = json.load(f)
         return qp_gap_data['Indirect bandgap']
     else:
         return 1.12
+    """
+    # Always return 1.12 eV as G0W0 is heavy
+    return 1.12
 
             
 def write_g0w0_bandgap(g0w0_result, base_dir):

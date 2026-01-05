@@ -53,25 +53,25 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 calc_names = glob.glob(f'{base_dir}*.gpw')
 for calc_name in calc_names:
     base_name = calc_name.rstrip('.gpw')
-    if not os.path.exists(f'{base_dir}calc_data_{base_name}.json'): 
-        continue
     
-    eshift = get_eshift(base_dir, base_name)
+    if os.path.exists(f'{base_dir}calc_data_{base_name}.json'): 
     
-    calc = GPAW(f'{base_dir}{base_name}.gpw')
-    e_f = calc.get_fermi_level()
-    
-    e_shifted, dos_shifted = get_dos(calc, e_f, spin=0, npts=3001, width=0.1)
-    with paropen(f'{base_dir}{base_name}_dos_shifted.dat', "w") as f:
-        buf = io.StringIO()
-        np.savetxt(buf, np.column_stack([e_shifted - e_f, dos_shifted]))
-        parprint(buf.getvalue(), file=f)
+        eshift = get_eshift(base_dir, base_name)
         
-    e, dos = calc.get_dos(spin=0, npts=3001, width=0.1)
-    with paropen(f'{base_dir}{base_name}_dos.dat', "w") as f:
-        buf = io.StringIO()
-        np.savetxt(buf, np.column_stack([e - e_f, dos]))
-        parprint(buf.getvalue(), file=f)
+        calc = GPAW(f'{base_dir}{base_name}.gpw')
+        e_f = calc.get_fermi_level()
+        
+        e_shifted, dos_shifted = get_dos(calc, e_f, spin=0, npts=3001, width=0.1)
+        with paropen(f'{base_dir}{base_name}_dos_shifted.dat', "w") as f:
+            buf = io.StringIO()
+            np.savetxt(buf, np.column_stack([e_shifted - e_f, dos_shifted]))
+            parprint(buf.getvalue(), file=f)
+            
+        e, dos = calc.get_dos(spin=0, npts=3001, width=0.1)
+        with paropen(f'{base_dir}{base_name}_dos.dat', "w") as f:
+            buf = io.StringIO()
+            np.savetxt(buf, np.column_stack([e - e_f, dos]))
+            parprint(buf.getvalue(), file=f)
 
 """# LCAO DOS
 calc = GPAW(f'{base_path}lcao_relax_stage2_q{charge}.gpw')
