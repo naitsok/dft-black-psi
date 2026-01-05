@@ -76,10 +76,13 @@ for i, core_hole_idx in enumerate(core_hole_indices):
     e_ch = atoms.get_potential_energy() + calc_ch.get_reference_energy()
     # calc_ch.write(f'{base_dir}{base_name}_ch.gpw', mode='all')
 
-    elc = ElectrostaticCorrections(calc_gs, calc_ch, q=1, sigma=0.5)
+    # electrostatic correction does not seem to work in thin context
+    """
+    elc = ElectrostaticCorrections(calc_gs, calc_ch, q=-1, sigma=0.5)
     e_uncorrected = elc.calculate_uncorrected_formation_energy()
     e_corrected = elc.calculate_corrected_formation_energy()
     elc_data = elc.collect_electrostatic_data()
+    """
 
     with paropen(f'{base_dir}core_hole.dat', 'w') as f:
         print('Si atom index: ', core_hole_idx, file=f)
@@ -87,11 +90,12 @@ for i, core_hole_idx in enumerate(core_hole_indices):
         print('\tGround state potential energy (eV):', e_gs, file=f)
         print('\tCore hole potential energy (eV):', e_ch, file=f)
         print('\tCore hole binding energy (eV):', e_ch - e_gs, file=f)
+        """
         print('\tUncorrected formation energy (eV):', e_uncorrected, file=f)
         print('\tCorrected formation energy (eV):', e_corrected, file=f)
         for key in elc_data:
             elc_data[key] = float(elc_data[key])
-        print('\tData: ', json.dumps(elc_data))
+        print('\tData: ', json.dumps(elc_data))"""
 
 # atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 # calc = GPAW(mode=PW(expt_params['ecut_stage2']),
