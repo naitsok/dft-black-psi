@@ -31,6 +31,8 @@ atoms = read(f'{base_dir}atoms.cif')
 core_hole_indices = []
 core_hole_dist = []
 if expt_params['n_Na'] == 0:
+    core_hole_indices.append(np.int64(0))
+    core_hole_dist.append(np.int64(0))
     # Calculate core hole for a Si atom closes to the supercell center
     # Get supercell center (Cartesian coordinates)
     center = atoms.get_cell().sum(axis=0) / 2
