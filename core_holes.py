@@ -54,16 +54,15 @@ for i, core_hole_idx in enumerate(core_hole_indices):
     core_hole_setup = {# 'Si': '2p',
                        core_hole_idx: '2p-ch2'}
 
-    atoms_gs = read(f'{base_dir}atoms.cif')
+    atoms = read(f'{base_dir}atoms.cif')
     calc_gs = GPAW(mode='fd',
                    h=0.2,
                    txt=None, # f'{base_dir}{base_name}_gs.txt',
                    xc='PBE')
-    atoms_gs.calc = calc_gs
-    e_gs = atoms_gs.get_potential_energy() + calc_gs.get_reference_energy()
+    atoms.calc = calc_gs
+    e_gs = atoms.get_potential_energy() + calc_gs.get_reference_energy()
     # calc_gs.write(f'{base_dir}{base_name}_gs.gpw', mode='all')
 
-    atoms_ch = read(f'{base_dir}atoms.cif')
     calc_ch = GPAW(mode='fd',
                    h=0.2,
                    txt=None, # f'{base_dir}{base_name}_ch.txt',
@@ -72,9 +71,9 @@ for i, core_hole_idx in enumerate(core_hole_indices):
                    spinpol=True,
                    occupations=FermiDirac(0.0, fixmagmom=True),
                    setups=core_hole_setup)
-    atoms_ch[core_hole_idx].magmom = 1
-    atoms_ch.calc = calc_ch
-    e_ch = atoms_ch.get_potential_energy() + calc_ch.get_reference_energy()
+    atoms[core_hole_idx].magmom = 1
+    atoms.calc = calc_ch
+    e_ch = atoms.get_potential_energy() + calc_ch.get_reference_energy()
     # calc_ch.write(f'{base_dir}{base_name}_ch.gpw', mode='all')
 
     # electrostatic correction does not seem to work in thin context
