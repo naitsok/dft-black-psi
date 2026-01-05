@@ -36,6 +36,7 @@ def get_dos(calc, fermi, spin=0, npts=201, width=None, eshift=0): # vbm_corr=0, 
         eigs = calc.get_eigenvalues(k, spin)
         vbm = np.max(eigs[eigs < fermi])
         eigs[eigs > vbm] += eshift
+        parprint('vbm', vbm, np.sum(eigs > vbm))
         energies[x:x + Nb] = eigs
         weights[x:x + Nb] = w
         x += Nb
@@ -59,15 +60,16 @@ for calc_path in calc_paths:
     if os.path.exists(f'{base_dir}calc_data_{base_name}.json'): 
     
         eshift = get_eshift(base_dir, base_name)
+        parprint('eshift', eshift)
         
         calc = GPAW(f'{base_dir}{base_name}.gpw')
         e_f = calc.get_fermi_level()
         
         e_shifted, dos_shifted = get_dos(calc, e_f, spin=0, npts=3001, width=0.1, eshift=eshift)
         with paropen(f'{base_dir}{base_name}_dos_shifted.dat', "w") as f:
-            buf = io.StringIO()
-            np.savetxt(buf, np.column_stack([e_shifted - e_f, dos_shifted]))
-            parprint(buf.getvalue(), file=f)
+            buf_shifted = io.StringIO()
+            np.savetxt(buf_shifted, np.column_stack([e_shifted - e_f, dos_shifted]))
+            parprint(buf_shifted.getvalue(), file=f)
             
         e, dos = calc.get_dos(spin=0, npts=3001, width=0.1)
         with paropen(f'{base_dir}{base_name}_dos.dat', "w") as f:
