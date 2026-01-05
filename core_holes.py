@@ -86,7 +86,7 @@ for i, core_hole_idx in enumerate(core_hole_indices):
     elc_data = elc.collect_electrostatic_data()
     """
 
-    with paropen(f'{base_dir}core_hole.dat', 'w') as f:
+    with paropen(f'{base_dir}core_holes.dat', 'a') as f:
         print('Si atom index: ', core_hole_idx, file=f)
         print('Si--Na distance: ', core_hole_dist[i], file=f)
         print('\tGround state potential energy (eV):', e_gs, file=f)
