@@ -51,7 +51,8 @@ else:
 
 for i, core_hole_idx in enumerate(core_hole_indices):
     # Index must be native python integer! Otherwise does not work!
-    core_hole_setup = { int(core_hole_idx): '2p-ch2'}
+    core_hole_idx = int(core_hole_idx)
+    core_hole_setup = { core_hole_idx: '2p-ch2'}
     
     atoms = read(f'{base_dir}atoms.cif')
     calc_gs = GPAW(mode='fd',
