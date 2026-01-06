@@ -53,7 +53,7 @@ else:
 # couldo not figure our slurm params to make it working
 # for i, core_hole_idx in enumerate(core_hole_indices):
 
-core_hole_atom =  core_hole_indices[core_hole_idx]
+core_hole_atom = int(core_hole_indices[core_hole_idx])
 core_hole_setup = { core_hole_atom: '2p-ch2'}
 
 atoms = read(f'{base_dir}atoms.cif')
