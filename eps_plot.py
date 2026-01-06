@@ -3,6 +3,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from utils import get_current_setup
 
+import os
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -20,6 +21,10 @@ def nk2eps(n, k):
     return eps_real, eps_imag
 
 def get_bse_plus(base_dir, energies, n_points, use_eshift=False):
+    if os.path.exists(f'./data/{sample_dir}/bse_plus_all_eshift_{use_eshift}.dat'):
+        eps = np.loadtxt(f'./data/{sample_dir}/bse_plus_all_eshift_{use_eshift}.dat')
+        return eps[:, 0], eps[:, 1], eps[:, 2]
+    
     w_w = []
     eps_real = []
     eps_imag = []
@@ -41,7 +46,7 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 base_dir = base_dir_local
 
 sample_dirs = [
-    # 'si2.na0.q0',
+    'si8.na0.q0',
     'si16.na0.q0',
 ]
 
@@ -123,6 +128,7 @@ plt.pause(0.1)
 plt.figure(layout='constrained', figsize=(15, 5))
 for sample_dir in sample_dirs:
     eps_bse_plus = get_bse_plus(f'./data/{sample_dir}/', range(10), 101, use_eshift=use_eshift)
+    np.savetxt(f'./data/{sample_dir}/bse_plus_all_eshift_{use_eshift}.dat', np.column_stack(eps_bse_plus))
     nk_bse_plus = eps2nk(eps_bse_plus[1], eps_bse_plus[2])
     
     plt.subplot(141)

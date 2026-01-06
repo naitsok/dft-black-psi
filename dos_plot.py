@@ -22,7 +22,7 @@ gpaw_files = [
 ]
 
 sample_dirs = [
-    # 'si2.na0.q0',
+    'si8.na0.q0',
     'si16.na0.q0',
 ]
 
@@ -30,7 +30,7 @@ sample_dirs = [
 plt.figure(figsize=(14, 6))
 for gpaw_file in gpaw_files:
     dos_pw = np.loadtxt(f'{base_dir}{gpaw_file}_dos.dat')
-    plt.plot(dos_pw[:,0], dos_pw[:,1], label=gpaw_file, linestyle='-')
+    plt.plot(dos_pw[:, 0], dos_pw[:, 1], label=gpaw_file, linestyle='-')
 plt.axvline(0, color='black', linestyle='--', label='Fermi Level')
 plt.xlabel('Energy [eV]')
 plt.ylabel('Density of States [states/eV]')
