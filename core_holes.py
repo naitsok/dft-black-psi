@@ -48,10 +48,6 @@ else:
     # also append the 0 Si atom as the most distant from Na defect for large supercells
     core_hole_indices.insert(0, np.int64(0))
     core_hole_dist.insert(0, atoms.get_distance(0, na_idx).round(decimals=6))
-    
-with paropen(f'{base_dir}core_hole_idx.dat', 'w') as f:
-    print('Core hole indices:', core_hole_indices, file=f)
-    print('Core hole distances:', core_hole_dist, file=f)
 
 # in loop GPAW does wrong calculation
 # couldo not figure our slurm params to make it working
@@ -88,7 +84,6 @@ e_uncorrected = elc.calculate_uncorrected_formation_energy()
 e_corrected = elc.calculate_corrected_formation_energy()
 elc_data = elc.collect_electrostatic_data()
 """
-
 if core_hole_idx == 0:
     file_format = 'w'
 else:
@@ -106,6 +101,10 @@ with paropen(f'{base_dir}core_holes.dat', file_format) as f:
     for key in elc_data:
         elc_data[key] = float(elc_data[key])
     print('\tData: ', json.dumps(elc_data))"""
+    
+with paropen(f'{base_dir}core_hole_idx.dat', 'w') as f:
+    print('Core hole indices:', core_hole_indices, file=f)
+    print('Core hole distances:', core_hole_dist, file=f)
 
 # atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 # calc = GPAW(mode=PW(expt_params['ecut_stage2']),
