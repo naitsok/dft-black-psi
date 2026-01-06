@@ -17,8 +17,9 @@ setup_paths.insert(0, './datasets')
 setup_paths.insert(0, '/projappl/project_2016203/dft-black-psi/datasets')
 
 
-base_name = 'core_hole_wfs'
+core_hole_idx = 0
 epsilon = 11.7
+base_name = 'core_hole_wfs'
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
 
@@ -47,35 +48,40 @@ else:
     # also append the 0 Si atom as the most distant from Na defect for large supercells
     core_hole_indices.insert(0, np.int64(0))
     core_hole_dist.insert(0, atoms.get_distance(0, na_idx).round(decimals=6))
-
-
-for i, core_hole_idx in enumerate(core_hole_indices):
-    # i = 0
-    # core_hole_idx = 0
-    core_hole_setup = { core_hole_idx: '2p-ch2'}
     
-    atoms = read(f'{base_dir}atoms.cif')
+with paropen(f'{base_dir}core_hole_idx.dat', 'w') as f:
+    print('Core hole indices:', core_hole_indices, file=f)
+    print('Core hole distances:', core_hole_dist, file=f)
+
+# in loop GPAW does wrong calculation
+# couldo not figure our slurm params to make it working
+# for i, core_hole_idx in enumerate(core_hole_indices):
+
+if core_hole_idx < len(core_hole_indices):
+    core_hole_atom =  core_hole_indices[core_hole_idx]
+    core_hole_setup = { core_hole_atom: '2p-ch2'}
+
     calc_gs = GPAW(mode='fd',
-                   h=0.2,
-                   txt=None, # f'{base_dir}{base_name}_gs.txt',
-                   xc='PBE')
+                    h=0.2,
+                    txt=None, # f'{base_dir}{base_name}_gs.txt',
+                    xc='PBE')
     atoms.calc = calc_gs
     e_gs = atoms.get_potential_energy() + calc_gs.get_reference_energy()
     # calc_gs.write(f'{base_dir}{base_name}_gs.gpw', mode='all')
-    
+
     calc_ch = GPAW(mode='fd',
-                   h=0.2,
-                   txt=None, # f'{base_dir}{base_name}_ch.txt',
-                   xc='PBE',
-                   charge=-1,
-                   spinpol=True,
-                   occupations=FermiDirac(0.0, fixmagmom=True),
-                   setups=core_hole_setup)
-    atoms[core_hole_idx].magmom = 1
+                    h=0.2,
+                    txt=None, # f'{base_dir}{base_name}_ch.txt',
+                    xc='PBE',
+                    charge=-1,
+                    spinpol=True,
+                    occupations=FermiDirac(0.0, fixmagmom=True),
+                    setups=core_hole_setup)
+    atoms[core_hole_atom].magmom = 1
     atoms.calc = calc_ch
     e_ch = atoms.get_potential_energy() + calc_ch.get_reference_energy()
     # calc_ch.write(f'{base_dir}{base_name}_ch.gpw', mode='all')
-    
+
     # electrostatic correction does not seem to work in thin context
     """
     elc = ElectrostaticCorrections(calc_gs, calc_ch, q=-1, sigma=0.5)
@@ -83,18 +89,18 @@ for i, core_hole_idx in enumerate(core_hole_indices):
     e_corrected = elc.calculate_corrected_formation_energy()
     elc_data = elc.collect_electrostatic_data()
     """
-    
+
     atoms.calc = None
     del calc_ch; del calc_gs; del atoms
-    
-    if i == 0:
+
+    if core_hole_idx == 0:
         file_format = 'w'
     else:
         file_format = 'a'
         
     with paropen(f'{base_dir}core_holes.dat', file_format) as f:
-        print('Si atom index: ', core_hole_idx, file=f)
-        print('Si--Na distance: ', core_hole_dist[i], file=f)
+        print('Si atom index: ', core_hole_atom, file=f)
+        print('Si--Na distance: ', core_hole_dist[core_hole_idx], file=f)
         print('\tGround state potential energy (eV):', e_gs, file=f)
         print('\tCore hole potential energy (eV):', e_ch, file=f)
         print('\tCore hole binding energy (eV):', e_ch - e_gs, file=f)
