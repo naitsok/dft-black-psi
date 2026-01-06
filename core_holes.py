@@ -56,6 +56,7 @@ else:
 core_hole_atom =  core_hole_indices[core_hole_idx]
 core_hole_setup = { core_hole_atom: '2p-ch2'}
 
+atoms = read(f'{base_dir}atoms.cif')
 calc_gs = GPAW(mode='fd',
                 h=0.2,
                 txt=None, # f'{base_dir}{base_name}_gs.txt',
@@ -88,7 +89,7 @@ if core_hole_idx == 0:
     file_format = 'w'
 else:
     file_format = 'a'
-    
+
 with paropen(f'{base_dir}core_holes.dat', file_format) as f:
     print('Si atom index: ', core_hole_atom, file=f)
     print('Si--Na distance: ', core_hole_dist[core_hole_idx], file=f)
@@ -101,7 +102,7 @@ with paropen(f'{base_dir}core_holes.dat', file_format) as f:
     for key in elc_data:
         elc_data[key] = float(elc_data[key])
     print('\tData: ', json.dumps(elc_data))"""
-    
+
 with paropen(f'{base_dir}core_hole_idx.dat', 'w') as f:
     print('Core hole indices:', core_hole_indices, file=f)
     print('Core hole distances:', core_hole_dist, file=f)
