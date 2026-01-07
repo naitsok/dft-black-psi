@@ -18,7 +18,7 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 relax2_info = read_calc_info(base_dir, 'relax_stage2')
 
 expt_params['ecut_linear_wfs'] = 340 # same as default plane-wave cutoff
-expt_params['k_linear_low'] = {'size': [4, 4, 4], 'gamma': True}
+expt_params['k_linear_low'] = {'size': [2, 2, 2], 'gamma': True}
 expt_params['converge_linear'] = {'energy':1e-6}
 
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')
@@ -36,7 +36,7 @@ atoms.calc = calc
 e = atoms.get_potential_energy()  # get ground state density
 
 # Restart Calculation with fixed density and dense kpoint sampling
-expt_params['k_linear_high'] = {'size': [11, 11, 11], 'gamma': False}
+expt_params['k_linear_high'] = {'size': [5, 5, 5], 'gamma': False}
 expt_params['bands_linear_diag'] = relax2_info['nbands'] + 70
 # This was original version
 calc = calc.fixed_density(
