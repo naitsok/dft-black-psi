@@ -17,7 +17,7 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
 base_name = 'bse_wfs'
 expt_params['ecut_bse'] = 400
-expt_params['k_bse'] = {'size': [2, 2, 2], 'gamma': True}
+expt_params['k_bse'] = {'size': [1, 1, 1], 'gamma': True}
 expt_params['converge_bse'] = { 'energy': 1e-6 }
     
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')
