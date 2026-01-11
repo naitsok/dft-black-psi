@@ -41,7 +41,7 @@ expt_params['bands_linear_diag'] = relax2_info['nbands'] + 70
 # This was original version
 calc = calc.fixed_density(
     kpts=expt_params['k_linear_high'],
-    parallel={'domain': 1, 'kpt': 27, 'band': 8, 'sl_auto': True },
+    parallel={'domain': 1, 'kpt': 27, 'band': 4, 'sl_auto': True },
     txt=f'{base_dir}{base_name}_fixed.txt'
 )  # dense kpoint sampling
 
