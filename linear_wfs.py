@@ -25,7 +25,7 @@ atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 
 calc = GPAW(mode=PW(expt_params['ecut_linear_wfs']),
             kpts=expt_params['k_linear_low'],
-            parallel={'band': 4, 'domain': 1},
+            # parallel={'band': 4, 'domain': 1},
             xc='PBE',
             mixer=mixer,
             occupations=FermiDirac(0.001),
