@@ -36,12 +36,13 @@ atoms.calc = calc
 e = atoms.get_potential_energy()  # get ground state density
 
 # Restart Calculation with fixed density and dense kpoint sampling
-expt_params['k_linear_high'] = {'size': [4, 4, 4], 'gamma': False}
+expt_params['k_linear_high'] = {'size': [3, 3, 3], 'gamma': False}
 expt_params['bands_linear_diag'] = relax2_info['nbands'] + 70
 # This was original version
 calc = calc.fixed_density(
     kpts=expt_params['k_linear_high'],
-    parallel={'kpt': 1, 'domain': 1, },
+    parallel={'domain': 1, 'kpt': 27, 'band': 8 },
+    txt=f'{base_dir}{base_name}_fixed.txt'
 )  # dense kpoint sampling
 
 # This one copied from base_plus_wfs.py
