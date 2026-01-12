@@ -56,6 +56,7 @@ calc = GPAW(f'{base_dir}{base_name}.gpw',
             txt=f'{base_dir}{base_name}_fd.txt')
 
 atoms = calc.atoms
+atoms.calc = calc
 atoms.get_potential_energy()
 
 expt_params['ecut_linear_pw_fd_eps'] = 50 # default 50
