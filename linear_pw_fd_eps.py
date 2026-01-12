@@ -24,18 +24,18 @@ relax2_info = read_calc_info(base_dir, 'relax_stage2')
 expt_params['ecut_linear_pw_fd'] = 500 # same as default plane-wave cutoff
 expt_params['k_linear_pw_fd'] = [1, 1, 1] # {'size': [1, 1, 1], 'gamma': True}
 expt_params['h_linear_pw_fd'] = 0.2
-expt_params['converge_linear'] = {'energy':1e-6}
+expt_params['converge_linear_pw_fd'] = {'energy':1e-6}
 
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 
 if not os.path.exists(f'{base_dir}{base_name}.gpw'):
-    calc = GPAW(mode=PW(expt_params['ecut_linear_wfs']),
-                kpts=expt_params['k_linear_low'],
+    calc = GPAW(mode=PW(expt_params['ecut_linear_pw_fd']),
+                kpts=expt_params['k_linear_pw_fd'],
                 # parallel={'band': 4, 'domain': 1},
                 xc='PBE',
                 mixer=mixer,
                 occupations=FermiDirac(0.001),
-                convergence=expt_params['converge_linear'],
+                convergence=expt_params['converge_linear_pw_fd'],
                 maxiter=3000,
                 txt=f'{base_dir}{base_name}_pw.txt')
 
