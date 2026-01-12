@@ -42,7 +42,7 @@ if not os.path.exists(f'{base_dir}{base_name}.gpw'):
     atoms.calc = calc
     e = atoms.get_potential_energy()  # get ground state density
     calc.write(f'{base_dir}{base_name}.gpw', mode='all')
-    write_calc_info(calc, base_dir, base_name)
+    write_calc_info(calc, base_dir, base_name, e_pot=e, n_atoms=len(atoms))
     
 if use_eshift:
     eshift = get_eshift(base_dir, base_name)
