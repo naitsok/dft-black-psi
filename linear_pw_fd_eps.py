@@ -1,8 +1,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from utils import get_current_setup, get_eshift
-from utils.helpers import write_calc_info, read_calc_info
+from utils import get_current_setup
+from utils.helpers import write_calc_info, read_calc_info, get_eshift
 
 import os
 import pickle
