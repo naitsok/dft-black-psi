@@ -24,7 +24,7 @@ expt_params['converge_linear'] = {'energy':1e-6}
 
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 
-if os.path.exist(f'{base_dir}{base_name}_1.gpw'):
+if os.path.exists(f'{base_dir}{base_name}_1.gpw'):
     atoms, calc = restart(f'{base_dir}{base_name}_1.gpw')
 else:
     calc = GPAW(mode=PW(expt_params['ecut_linear_wfs']),
