@@ -2,7 +2,7 @@
 #SBATCH --time=20:00:00
 #SBATCH --partition=medium
 #SBATCH --nodes=1
-#SBATCH --ntasks-per-node=108
+#SBATCH --ntasks-per-node=12
 #SBATCH --cpus-per-task=1
 #SBATCH --account=project_2016203
 ##SBATCH --mail-type=END #uncomment to get mail
