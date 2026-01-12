@@ -4,12 +4,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from utils import get_current_setup
 from utils.helpers import write_calc_info, read_calc_info
 
+import os
 import pickle
 import json
 
 from ase.parallel import paropen
 from ase.io import read
-from gpaw import GPAW, PW, FermiDirac
+from gpaw import GPAW, PW, FermiDirac, restart
 
 
 base_name = 'linear_wfs'
@@ -18,25 +19,29 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 relax2_info = read_calc_info(base_dir, 'relax_stage2')
 
 expt_params['ecut_linear_wfs'] = 340 # same as default plane-wave cutoff
-expt_params['k_linear_low'] = {'size': [2, 2, 2], 'gamma': True}
+expt_params['k_linear_low'] = {'size': [1, 1, 1], 'gamma': True}
 expt_params['converge_linear'] = {'energy':1e-6}
 
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 
-calc = GPAW(mode=PW(expt_params['ecut_linear_wfs']),
-            kpts=expt_params['k_linear_low'],
-            # parallel={'band': 4, 'domain': 1},
-            xc='PBE',
-            mixer=mixer,
-            occupations=FermiDirac(0.001),
-            convergence=expt_params['converge_linear'],
-            txt=f'{base_dir}{base_name}.txt')
+if os.path.exist(f'{base_dir}{base_name}_1.gpw'):
+    atoms, calc = restart(f'{base_dir}{base_name}_1.gpw')
+else:
+    calc = GPAW(mode=PW(expt_params['ecut_linear_wfs']),
+                kpts=expt_params['k_linear_low'],
+                # parallel={'band': 4, 'domain': 1},
+                xc='PBE',
+                mixer=mixer,
+                occupations=FermiDirac(0.001),
+                convergence=expt_params['converge_linear'],
+                txt=f'{base_dir}{base_name}.txt')
 
-atoms.calc = calc
-e = atoms.get_potential_energy()  # get ground state density
+    atoms.calc = calc
+    e = atoms.get_potential_energy()  # get ground state density
+    calc.write(f'{base_dir}{base_name}_1.gpw', mode='all')
 
 # Restart Calculation with fixed density and dense kpoint sampling
-expt_params['k_linear_high'] = {'size': [3, 3, 3], 'gamma': False}
+expt_params['k_linear_high'] = {'size': [1, 1, 1], 'gamma': False}
 expt_params['bands_linear_diag'] = relax2_info['nbands'] + 70
 # This was original version
 calc = calc.fixed_density(
