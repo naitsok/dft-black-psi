@@ -41,6 +41,7 @@ atoms.calc = calc
 e = atoms.get_potential_energy()  # get ground state density
 # calc.write(f'{base_dir}{base_name}.gpw', mode='all')
 write_calc_info(calc, base_dir, base_name, e_pot=e, n_atoms=len(atoms))
+calc.write(f'{base_dir}{base_name}_pw.gpw', mode='all')
     
 if use_eshift:
     eshift = get_eshift(base_dir, base_name)
@@ -57,7 +58,7 @@ expt_params['freqs_linear_pw_eps'] = {'type': 'nonlinear',
                                          }
 
 # Getting absorption spectrum
-df = DielectricFunction(calc=calc,
+df = DielectricFunction(calc=f'{base_dir}{base_name}_pw.gpw',
                         eta=0.05,
                         frequencies=expt_params['freqs_linear_pw_eps'],
                         ecut=expt_params['ecut_linear_pw_eps'],
@@ -65,7 +66,7 @@ df = DielectricFunction(calc=calc,
 df.get_dielectric_function(filename=f'{base_dir}linear_pw_eps_eshift_{use_eshift}.csv')
 # literalinclude2
 # Getting macroscopic constant
-df = DielectricFunction(calc=calc,
+df = DielectricFunction(calc=f'{base_dir}{base_name}_pw.gpw',
                         frequencies=[0.0],
                         hilbert=False,
                         eta=0.0001,
