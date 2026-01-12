@@ -55,6 +55,9 @@ calc = GPAW(f'{base_dir}{base_name}.gpw',
             h=expt_params['h_linear_pw_fd'],
             txt=f'{base_dir}{base_name}_fd.txt')
 
+atoms = calc.atoms
+atoms.get_potential_energy()
+
 expt_params['ecut_linear_pw_fd_eps'] = 50 # default 50
 # when domega0 equals to 0.02 -> always out of memoty but 0.03 memory is just 112 Gb (for Si 16)
 # domega0 = 0.025 uses 1 Tb of memory for 100 eV ecut
