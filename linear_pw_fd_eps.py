@@ -18,11 +18,6 @@ base_name = 'linear_pw_fd'
 use_eshift = True
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
-
-if use_eshift:
-    eshift = get_eshift(base_dir, base_name)
-else:
-    eshift = 0
     
 relax2_info = read_calc_info(base_dir, 'relax_stage2')
 
@@ -47,6 +42,12 @@ if not os.path.exists(f'{base_dir}{base_name}.gpw'):
     atoms.calc = calc
     e = atoms.get_potential_energy()  # get ground state density
     calc.write(f'{base_dir}{base_name}.gpw', mode='all')
+    write_calc_info(calc, base_dir, base_name)
+    
+if use_eshift:
+    eshift = get_eshift(base_dir, base_name)
+else:
+    eshift = 0
 
 parprint("Finished computing in PW mode.");
 calc = GPAW(f'{base_dir}{base_name}.gpw',
