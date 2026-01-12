@@ -31,7 +31,6 @@ calc = GPAW(mode='fd',
             maxiter=3000,
             txt=f'{base_dir}{base_name}_fd.txt')
 
-atoms = calc.atoms
 atoms.calc = calc
 e = atoms.get_potential_energy()
 write_calc_info(calc, base_dir, base_name, e_pot=e, n_atoms=len(atoms))
