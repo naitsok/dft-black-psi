@@ -28,6 +28,7 @@ atoms = read(f'{base_dir}relax_atoms_stage2.cif')
     
 calc = GPAW(mode='fd',
             h=expt_params['h_linear_fd'],
+            occupations=FermiDirac(0.001),
             maxiter=3000,
             txt=f'{base_dir}{base_name}.txt')
 
