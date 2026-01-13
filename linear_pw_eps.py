@@ -35,15 +35,16 @@ expt_params['freqs_linear_pw_eps'] = {'type': 'nonlinear',
                                          }
 
 # Getting absorption spectrum
-"""df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
+df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
                         eta=0.05,
                         frequencies=expt_params['freqs_linear_pw_eps'],
                         ecut=expt_params['ecut_linear_pw_eps'],
-                        nblocks=16,
+                        nblocks=4,
                         eshift=eshift)
-df.get_dielectric_function(filename=f'{base_dir}linear_pw_eps_eshift_{use_eshift}.csv')"""
+df.get_dielectric_function(filename=f'{base_dir}linear_pw_eps_eshift_{use_eshift}.csv')
 
-for e in range(10):
+# Not working because DielectricFunction expects nonlinear frequency descriptor
+"""for e in range(10):
     freqs = np.linspace(e, e + 1, 101)
     df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
                             eta=0.05,
@@ -51,7 +52,7 @@ for e in range(10):
                             ecut=expt_params['ecut_linear_pw_eps'],
                             nblocks=4,
                             eshift=eshift)
-    df.get_dielectric_function(filename=f'{base_dir}linear_pw_eps_e{e}_eshift_{use_eshift}.csv')
+    df.get_dielectric_function(filename=f'{base_dir}linear_pw_eps_e{e}_eshift_{use_eshift}.csv')"""
 
 
 
