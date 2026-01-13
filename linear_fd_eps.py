@@ -15,7 +15,7 @@ from gpaw.response.df import DielectricFunction
 
 
 base_name = 'linear_fd_wfs'
-use_eshift = True
+use_eshift = False
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
     
@@ -26,21 +26,23 @@ if use_eshift:
 else:
     eshift = 0
 
-expt_params['ecut_linear_fd_eps'] = 50 # default 50
+expt_params['ecut_linear_fd_eps'] = 150 # default 50
 # when domega0 equals to 0.02 -> always out of memoty but 0.03 memory is just 112 Gb (for Si 16)
 # domega0 = 0.025 uses 1 Tb of memory for 100 eV ecut
 expt_params['freqs_linear_fd_eps'] = {'type': 'nonlinear',
-                                         'domega0': 0.02, # defaults 0.1 eV
+                                         'domega0': 0.03, # defaults 0.1 eV
                                          'omega2': 10, # default 10 eV                   
                                          'omegamax': 10, # default 15 eV
                                          }
 
 # Getting absorption spectrum
+# In FD mode badgap cannot be found, so eshift does not make sense
 df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
                         eta=0.05,
                         frequencies=expt_params['freqs_linear_fd_eps'],
                         ecut=expt_params['ecut_linear_fd_eps'],
-                        eshift=eshift)
+                        # eshift=eshift
+                        )
 df.get_dielectric_function(filename=f'{base_dir}linear_fd_eps_eshift_{use_eshift}.csv')
 # literalinclude2
 # Getting macroscopic constant
@@ -49,7 +51,7 @@ df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
                         hilbert=False,
                         eta=0.0001,
                         ecut=expt_params['ecut_linear_fd_eps'],
-                        eshift=eshift,
+                        # eshift=eshift,
                         )
 
 epsNLF, epsLF = df.get_macroscopic_dielectric_constant()

@@ -7,6 +7,7 @@ from utils.helpers import write_calc_info, read_calc_info, get_eshift
 import os
 import pickle
 import json
+import numpy as np
 
 from ase.parallel import paropen, parprint
 from ase.io import read
@@ -28,19 +29,32 @@ expt_params['ecut_linear_pw_eps'] = 150 # default 50
 # when domega0 equals to 0.02 -> always out of memoty but 0.03 memory is just 112 Gb (for Si 16)
 # domega0 = 0.025 uses 1 Tb of memory for 100 eV ecut
 expt_params['freqs_linear_pw_eps'] = {'type': 'nonlinear',
-                                         'domega0': 0.02, # defaults 0.1 eV
+                                         'domega0': 0.03, # defaults 0.1 eV
                                          'omega2': 10, # default 10 eV                   
                                          'omegamax': 10, # default 15 eV
                                          }
 
 # Getting absorption spectrum
-df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
+"""df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
                         eta=0.05,
                         frequencies=expt_params['freqs_linear_pw_eps'],
                         ecut=expt_params['ecut_linear_pw_eps'],
                         nblocks=16,
                         eshift=eshift)
-df.get_dielectric_function(filename=f'{base_dir}linear_pw_eps_eshift_{use_eshift}.csv')
+df.get_dielectric_function(filename=f'{base_dir}linear_pw_eps_eshift_{use_eshift}.csv')"""
+
+for e in range(10):
+    freqs = np.linspace(e, e + 1, 101)
+    df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
+                            eta=0.05,
+                            frequencies=freqs,
+                            ecut=expt_params['ecut_linear_pw_eps'],
+                            nblocks=4,
+                            eshift=eshift)
+    df.get_dielectric_function(filename=f'{base_dir}linear_pw_eps_e{e}_eshift_{use_eshift}.csv')
+
+
+
 # literalinclude2
 # Getting macroscopic constant
 df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',

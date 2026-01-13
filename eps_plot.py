@@ -38,6 +38,30 @@ def get_bse_plus(base_dir, energies, n_points, use_eshift=False):
     eps_real = np.concatenate(eps_real, axis=0)
     eps_imag = np.concatenate(eps_imag, axis=0)
     
+    np.savetxt(f'./data/{sample_dir}/bse_plus_all_eshift_{use_eshift}.dat', np.column_stack([w_w, eps_real, eps_imag]))
+    
+    return w_w, eps_real, eps_imag
+
+
+def get_linear_pw_eps(base_dir, energies, n_points, use_eshift=False):
+    if os.path.exists(f'./data/{sample_dir}/linear_pw_eps_all_eshift_{use_eshift}.dat'):
+        eps = np.loadtxt(f'./data/{sample_dir}/linear_pw_eps_all_eshift_{use_eshift}.dat')
+        return eps[:, 0], eps[:, 1], eps[:, 2]
+    
+    w_w = []
+    eps_real = []
+    eps_imag = []
+    for e in energies:
+        w_w.append(np.linspace(e, e + 1, n_points))
+        eps = np.load(f'linear_pw_eps_e{e}_eshift_{use_eshift}.csv')
+        eps_real.append(eps[:, 3])
+        eps_imag.append(eps[:, 4])
+    w_w = np.concatenate(w_w, axis=0)
+    eps_real = np.concatenate(eps_real, axis=0)
+    eps_imag = np.concatenate(eps_imag, axis=0)
+    
+    np.savetxt(f'./data/{sample_dir}/linear_pw_eps_all_eshift_{use_eshift}.dat', np.column_stack([w_w, eps_real, eps_imag]))
+    
     return w_w, eps_real, eps_imag
 
 
@@ -128,7 +152,6 @@ plt.pause(0.1)
 plt.figure(layout='constrained', figsize=(15, 5))
 for sample_dir in sample_dirs:
     eps_bse_plus = get_bse_plus(f'./data/{sample_dir}/', range(10), 101, use_eshift=use_eshift)
-    np.savetxt(f'./data/{sample_dir}/bse_plus_all_eshift_{use_eshift}.dat', np.column_stack(eps_bse_plus))
     nk_bse_plus = eps2nk(eps_bse_plus[1], eps_bse_plus[2])
     
     plt.subplot(141)
