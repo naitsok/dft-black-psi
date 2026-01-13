@@ -20,7 +20,7 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
     
 relax2_info = read_calc_info(base_dir, 'relax_stage2')
 
-expt_params['h_linear_fd'] = 0.1
+expt_params['h_linear_fd'] = 0.2 # defualt is 0.2
 expt_params['nbands_linear_fd'] = relax2_info['nbands'] * 5
 expt_params['converge_linear_fd'] = {'energy':1e-6}
 
