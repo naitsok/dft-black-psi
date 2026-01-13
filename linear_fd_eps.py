@@ -14,26 +14,12 @@ from gpaw import GPAW, PW, FermiDirac, restart
 from gpaw.response.df import DielectricFunction
 
 
-base_name = 'linear_fd'
+base_name = 'linear_fd_wfs'
 use_eshift = True
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
     
-relax2_info = read_calc_info(base_dir, 'relax_stage2')
-
-expt_params['h_linear_fd'] = 0.1
-expt_params['converge_linear_fd'] = {'energy':1e-6}
-
-atoms = read(f'{base_dir}relax_atoms_stage2.cif')
-    
-calc = GPAW(mode='fd',
-            h=expt_params['h_linear_fd'],
-            maxiter=3000,
-            txt=f'{base_dir}{base_name}_fd.txt')
-
-atoms.calc = calc
-e = atoms.get_potential_energy()
-write_calc_info(calc, base_dir, base_name, e_pot=e, n_atoms=len(atoms))
+relax2_info = read_calc_info(base_dir, base_name)
 
 if use_eshift:
     eshift = get_eshift(base_dir, base_name)
@@ -50,7 +36,7 @@ expt_params['freqs_linear_fd_eps'] = {'type': 'nonlinear',
                                          }
 
 # Getting absorption spectrum
-df = DielectricFunction(calc=calc,
+df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
                         eta=0.05,
                         frequencies=expt_params['freqs_linear_fd_eps'],
                         ecut=expt_params['ecut_linear_fd_eps'],
@@ -58,7 +44,7 @@ df = DielectricFunction(calc=calc,
 df.get_dielectric_function(filename=f'{base_dir}linear_fd_eps_eshift_{use_eshift}.csv')
 # literalinclude2
 # Getting macroscopic constant
-df = DielectricFunction(calc=calc,
+df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
                         frequencies=[0.0],
                         hilbert=False,
                         eta=0.0001,
