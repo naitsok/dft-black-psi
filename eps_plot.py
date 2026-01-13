@@ -74,6 +74,19 @@ sample_dirs = [
     'si16.na0.q0',
 ]
 
+sample_dirs_linear = [
+    'si8.na0.q0',
+    'si16.na0.q0',
+    'si216.na0.q0',
+    'si216.na0.q0',
+    ]
+sample_names_linear = [
+    f'linear_eps_eshift_{use_eshift}.csv',
+    f'linear_eps_eshift_{use_eshift}.csv',
+    f'linear_pw_eps_eshift_{use_eshift}.csv',
+    'linear_fd_eps_eshift_False.csv',
+    ]
+
 # BSE plot
 plt.figure(layout='constrained', figsize=(16, 4))
 for sample_dir in sample_dirs:
@@ -113,8 +126,8 @@ plt.pause(0.1)
 
 # linear plot
 plt.figure(layout='constrained', figsize=(15, 5))
-for sample_dir in sample_dirs:
-    linear = np.loadtxt(f'./data/{sample_dir}/linear_eps_eshift_{use_eshift}.csv', delimiter=',')
+for i, sample_dir in enumerate(sample_dirs_linear):
+    linear = np.loadtxt(f'./data/{sample_dir}/{sample_names_linear[i]}', delimiter=',')
     nk_linear = eps2nk(linear[:, 3], linear[:, 4])
     
     plt.subplot(141)
