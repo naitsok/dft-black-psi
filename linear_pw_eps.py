@@ -25,7 +25,7 @@ if use_eshift:
 else:
     eshift = 0
 
-expt_params['ecut_linear_pw_eps'] = 50 # default 50
+expt_params['ecut_linear_pw_eps'] = 100 # default 50
 # when domega0 equals to 0.02 -> always out of memoty but 0.03 memory is just 112 Gb (for Si 16)
 # domega0 = 0.025 uses 1 Tb of memory for 100 eV ecut
 expt_params['freqs_linear_pw_eps'] = {'type': 'nonlinear',
