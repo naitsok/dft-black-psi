@@ -25,7 +25,7 @@ if use_eshift:
 else:
     eshift = 0
 
-expt_params['ecut_linear_pw_eps'] = 150 # default 50
+expt_params['ecut_linear_pw_eps'] = 50 # default 50
 # when domega0 equals to 0.02 -> always out of memoty but 0.03 memory is just 112 Gb (for Si 16)
 # domega0 = 0.025 uses 1 Tb of memory for 100 eV ecut
 expt_params['freqs_linear_pw_eps'] = {'type': 'nonlinear',
@@ -39,7 +39,7 @@ df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
                         eta=0.05,
                         frequencies=expt_params['freqs_linear_pw_eps'],
                         ecut=expt_params['ecut_linear_pw_eps'],
-                        nblocks=20,
+                        nblocks=16,
                         eshift=eshift)
 df.get_dielectric_function(filename=f'{base_dir}linear_pw_eps_eshift_{use_eshift}.csv')
 
