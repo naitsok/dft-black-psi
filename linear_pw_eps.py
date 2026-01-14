@@ -39,7 +39,7 @@ df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
                         eta=0.05,
                         frequencies=expt_params['freqs_linear_pw_eps'],
                         ecut=expt_params['ecut_linear_pw_eps'],
-                        nblocks=1,
+                        nblocks=32,
                         eshift=eshift)
 df.get_dielectric_function(filename=f'{base_dir}linear_pw_eps_eshift_{use_eshift}.csv')
 
@@ -64,7 +64,7 @@ df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
                         eta=0.0001,
                         ecut=expt_params['ecut_linear_pw_eps'],
                         eshift=eshift,
-                        nblocks=1,
+                        nblocks=32,
                         )
 
 epsNLF, epsLF = df.get_macroscopic_dielectric_constant()
