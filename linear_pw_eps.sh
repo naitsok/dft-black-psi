@@ -3,7 +3,7 @@
 #SBATCH --partition=medium
 #SBATCH --nodes=16
 #SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=128
+#SBATCH --cpus-per-task=32
 #SBATCH --account=project_2016203
 ##SBATCH --mail-type=END #uncomment to get mail
 
