@@ -41,7 +41,7 @@ df = DielectricFunction(calc=f'{base_dir}{base_name}.gpw',
                         ecut=expt_params['ecut_linear_pw_eps'],
                         nblocks=1,
                         eshift=eshift)
-df.get_dielectric_function(filename=f'{base_dir}linear_pw_eps_eshift_{use_eshift}.csv')
+df.get_dielectric_function(filename=f'{base_dir}{base_name}_eps_eshift_{use_eshift}.csv')
 
 # Not working because DielectricFunction expects nonlinear frequency descriptor
 """for e in range(10):
@@ -79,7 +79,7 @@ with paropen(f'{base_dir}expt_params.pkl', 'wb') as f:
 with paropen(f'{base_dir}expt_params.json', 'w') as f:
     json.dump(expt_params, f)
 
-with paropen(f'{base_dir}linear_pw_mac_eps_{use_eshift}.csv', 'w') as f:
+with paropen(f'{base_dir}{base_name}_mac_eps_{use_eshift}.csv', 'w') as f:
     print(' , Without LFE, With LFE', file=f)
     print(f"{'GPAW-linear response'}, {epsNLF:.6f}, {epsLF:.6f}", file=f)
     print(f"{'[1]'}, {epsrefNLF:.6f}, {epsrefLF:.6f}", file=f)

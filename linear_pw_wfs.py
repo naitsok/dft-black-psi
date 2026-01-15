@@ -14,7 +14,7 @@ from gpaw import GPAW, PW, FermiDirac, restart
 from gpaw.response.df import DielectricFunction
 
 
-base_name = 'linear_pw_wfs_nb1000_k1'
+base_name = 'linear_pw_wfs_nb2000_k1'
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
     
@@ -23,7 +23,7 @@ relax2_info = read_calc_info(base_dir, 'relax_stage2')
 expt_params['ecut_linear_pw'] = 600 # same as default plane-wave cutoff
 expt_params['k_linear_pw'] = {'size': [1, 1, 1], 'gamma': True}
 expt_params['converge_linear_pw'] = {'energy': 1e-8, 'density': 1e-6}
-expt_params['nbands_linear_pw'] = 1000 # relax2_info['nbands'] * 5
+expt_params['nbands_linear_pw'] = 2000 # relax2_info['nbands'] * 5
 
 atoms = read(f'{base_dir}relax_atoms_stage2.cif')
 
