@@ -21,7 +21,7 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 relax2_info = read_calc_info(base_dir, 'relax_stage2')
 
 expt_params['ecut_linear_pw'] = 600 # same as default plane-wave cutoff
-expt_params['k_linear_pw'] = {'size': [1, 1, 1], 'gamma': True}
+expt_params['k_linear_pw'] = {'size': [2, 2, 2], 'gamma': True}
 expt_params['converge_linear_pw'] = {'energy': 1e-8, 'density': 1e-6}
 expt_params['nbands_linear_pw'] = 3000 # relax2_info['nbands'] * 5
 
