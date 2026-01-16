@@ -11,9 +11,9 @@ class NaType:
     SUBSTITUTIONAL = "sub."
     BULKSi = ""
 
-na_type = NaType.INTERSTITIAL_TETRAHEDRAL
+na_type = NaType.BULKSi
 n_Si = 216
-n_Na = 1
+n_Na = 0
 charge = 0
 
 def get_current_setup():
