@@ -15,7 +15,7 @@ from gpaw import GPAW, PW, FermiDirac, restart
 from gpaw.response.df import DielectricFunction
 
 
-base_name = 'linear_pw_wfs_nb3000_k1'
+base_name = 'linear_pw_wfs_k1'
 use_eshift = True
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
