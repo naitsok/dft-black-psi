@@ -18,7 +18,7 @@ base_name = 'linear_pw_wfs_k1'
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
     
-relax2_info = read_calc_info(base_dir, 'relax_stage2')
+# relax2_info = read_calc_info(base_dir, 'relax_stage2')
 
 expt_params['ecut_linear_pw'] = 600 # same as default plane-wave cutoff
 expt_params['k_linear_pw'] = {'size': [1, 1, 1], 'gamma': True}
