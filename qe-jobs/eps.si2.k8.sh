@@ -10,6 +10,6 @@
 export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK}
 
 module purge
-module load quantum-espresso/7.5.0
+module load quantum-espresso/7.5
 
-srun pw.x -nk 64 -i /scratch/project_2016203/si2.na0.q0/qe-eps/eps.k8.in > /scratch/project_2016203/si2.na0.q0/qe-eps/eps.k8.out
+srun epsilon.x -nk 64 -i /scratch/project_2016203/si2.na0.q0/qe-eps/eps.k8.in > /scratch/project_2016203/si2.na0.q0/qe-eps/eps.k8.out

@@ -20,9 +20,9 @@ qe_eps_dir = f'{base_dir}qe-eps/'
 if not os.path.exists(qe_eps_dir):
     os.mkdir(qe_eps_dir)
 
-pseudos = { 'Si': 'Si.UPF' }
+pseudos = { 'Si': 'Si.NC.UPF' }
 if expt_params['n_Na'] > 0:
-    pseudos['Na'] = 'Na.UPF'
+    pseudos['Na'] = 'Na.NC.UPF'
 
 # number of occupied bands
 expt_params['qe_nbands_pw_eps'] = expt_params['n_Si'] * 4 / 2 + expt_params['n_Na']
@@ -36,11 +36,11 @@ input_data = {
         'calculation': 'scf',
         'prefix': prefix,
         'outdir': qe_eps_dir,
-        'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/efficiency/',
+        'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/',
         'verbosity': 'high', 
     },
     'SYSTEM' : {
-        'ecutwfc': expt_params['qe_ecut_pw_eps'],
+        'ecutwfc': int(expt_params['qe_ecut_pw_eps']),
         'nbnd': expt_params['qe_nbands_pw_eps'] * 2,
         'nosym': '.TRUE.',
         'noinv': '.TRUE.',
