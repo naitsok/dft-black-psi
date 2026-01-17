@@ -1,0 +1,15 @@
+#!/bin/bash
+#SBATCH --account=<project>
+#SBATCH --partition=medium
+#SBATCH --time=10:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=128
+#SBATCH --cpus-per-task=1
+#SBATCH --account=project_2016203
+
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK}
+
+module purge
+module load quantum-espresso/7.5.0
+
+srun pw.x -nk 64 -i /scratch/project_2016203/si2.na0.q0/qe-eps/eps.k8.in > /scratch/project_2016203/si2.na0.q0/qe-eps/eps.k8.out
