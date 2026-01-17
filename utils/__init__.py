@@ -12,7 +12,7 @@ class NaType:
     BULKSi = ""
 
 na_type = NaType.BULKSi
-n_Si = 216
+n_Si = 2
 n_Na = 0
 charge = 0
 

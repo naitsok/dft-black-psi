@@ -9,7 +9,7 @@ import pickle
 from ase.io import read, write
 
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
-base_dir = base_dir_local
+# base_dir = base_dir_local
 
 if os.path.exists(f'{base_dir}relax_atoms_stage2.cif'):
     atoms = read(f'{base_dir}relax_atoms_stage2.cif')
@@ -26,7 +26,7 @@ if expt_params['n_Na'] > 0:
 
 # number of occupied bands
 expt_params['qe_nbands_pw_eps'] = expt_params['n_Si'] * 4 / 2 + expt_params['n_Na']
-k = 2
+k = 8
 expt_params['qe_k_pw_eps'] = [k, k, k]
 expt_params['qe_ecut_pw_eps'] = 40
 prefix = f'pw_eps_k{k}'
@@ -36,7 +36,7 @@ input_data = {
         'calculation': 'scf',
         'prefix': prefix,
         'outdir': qe_eps_dir,
-        'pseudo_dir': '/proj_appl/project_2016203/dft-black-psi/pseudos/efficiency/',
+        'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/efficiency/',
         'verbosity': 'high', 
     },
     'SYSTEM' : {
