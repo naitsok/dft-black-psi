@@ -54,6 +54,7 @@ def prepare_cifs(base_dir, sc_sizes, cubic_types, na_type, charge):
         if os.path.exists(f'{expt_dir}expt_params.pkl'):
             with open(f'{expt_dir}expt_params.pkl', 'rb') as f:
                 expt_params = pickle.load(f)
+            expt_params = {}
         else:
             expt_params = {}
             
@@ -68,7 +69,7 @@ def prepare_cifs(base_dir, sc_sizes, cubic_types, na_type, charge):
         
 
 base_dir = '/scratch/project_2016203/'
-# base_dir = './data/'
+base_dir = './data/'
 
 # create Si cells
 sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4, 5]

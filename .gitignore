@@ -11,6 +11,7 @@ __pycache__/
 *.cif
 *.txt
 data/
+data_jan/
 
 # Slurm files
 slurm-*.out
