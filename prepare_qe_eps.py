@@ -10,7 +10,7 @@ from ase.io import read, write
 from pymatgen.io.espresso.outputs import PWxml
 
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
-# base_dir = base_dir_local
+base_dir = base_dir_local
 
 # number of occupied bands
 expt_params['qe_eps_nb_scf'] = (expt_params['n_Si'] * 4 // 2 + expt_params['n_Na']) * 2
@@ -53,7 +53,7 @@ input_data = {
         'calculation': 'scf',
         'restart_mode': 'from_scratch',
         'prefix': prefix,
-        'outdir': './',
+        'outdir': './wfs/',
         'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/',
         'verbosity': 'high', 
     },
@@ -78,7 +78,7 @@ input_data = {
     'CONTROL': {
         'calculation': 'nscf',
         'prefix': prefix,
-        'outdir': './',
+        'outdir': './wfs/',
         'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/',
         'verbosity': 'high', 
     },
@@ -102,7 +102,7 @@ write(f'{qe_eps_dir}pw_nscf.k{k_nscf}.in', atoms, input_data=input_data,
 with open(f'{qe_eps_dir}eps.k{k}.kn{k_nscf}.in', 'w') as f:
     print(
 f"""&inputpp
-  outdir = "./"
+  outdir = "./wfs/"
   prefix = "{prefix}"
   calculation = "eps"
 /
@@ -121,7 +121,7 @@ f"""&inputpp
 with open(f'{qe_eps_dir}jdos.k{k}.kn{k_nscf}.in', 'w') as f:
     print(
 f"""&inputpp
-  outdir = "./"
+  outdir = "./wfs/"
   prefix = "{prefix}"
   calculation = "jdos"
 /
@@ -164,10 +164,10 @@ with open(f'{qe_eps_dir}pw_nscf.k{k_nscf}.sh', 'w') as f:
     print(job_header, file=f)
     print(f'srun pw.x -nk {k*k*k} -nb 2 -ntg 2 -i ./pw_nscf.k{k_nscf}.in > ./pw_nscf.k{k_nscf}.out', file=f)
 
-with open(f'{qe_eps_dir}eps.k{k}.sh', 'w') as f:
+with open(f'{qe_eps_dir}eps.k{k}.kn{k_nscf}.sh', 'w') as f:
     print(job_header, file=f)
     print(f'srun epsilon.x -nk {k*k*k} -nb 2 -ntg 2 -i ./eps.k{k}.kn{k_nscf}.in > ./eps.k{k}.kn{k_nscf}.out', file=f)
 
-with open(f'{qe_eps_dir}jdos.k{k}.sh', 'w') as f:
+with open(f'{qe_eps_dir}jdos.k{k}.kn{k_nscf}.sh', 'w') as f:
     print(job_header, file=f)
     print(f'srun epsilon.x -nk {k*k*k} -nb 2 -ntg 2 -i ./jdos.k{k}.kn{k_nscf}.in > ./jdos.k{k}.kn{k_nscf}.out', file=f)

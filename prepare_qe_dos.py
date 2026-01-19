@@ -10,7 +10,7 @@ from ase.io import read, write
 from pymatgen.io.espresso.outputs import PWxml
 
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
-# base_dir = base_dir_local
+base_dir = base_dir_local
 
 # number of occupied bands
 expt_params['qe_dos_nb_scf'] = (expt_params['n_Si'] * 4 // 2 + expt_params['n_Na']) * 2
@@ -52,7 +52,7 @@ input_data = {
         'calculation': 'scf',
         'prefix': prefix,
         'restart_mode': 'from_scratch',
-        'outdir': './',
+        'outdir': './wfs/',
         'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/precision/',
         'verbosity': 'high', 
     },
@@ -75,8 +75,8 @@ input_data = {
     'CONTROL': {
         'calculation': 'nscf',
         'prefix': prefix,
-        # 'restart_mode': 'from_scratch',
-        'outdir': './',
+        'restart_mode': 'from_scratch',
+        'outdir': './wfs/',
         'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/precision/',
         'verbosity': 'high', 
     },
@@ -100,7 +100,7 @@ with open(f'{qe_dos_dir}dos.k{k}.kn{k_nscf}.in', 'w') as f:
     print(
 f"""&DOS
   prefix='{prefix}',
-  outdir='./',
+  outdir='./wfs/',
   fildos='dos.dat',
   emin=-9.0,
   emax=16.0
