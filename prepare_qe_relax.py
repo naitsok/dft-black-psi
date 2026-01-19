@@ -9,7 +9,7 @@ import pickle
 from ase.io import read, write
 
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
-base_dir = base_dir_local
+# base_dir = base_dir_local
 
 k = 6
 expt_params['qe_relax_k'] = [k, k, k]

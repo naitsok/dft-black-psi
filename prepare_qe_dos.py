@@ -9,7 +9,7 @@ import pickle
 from ase.io import read, write
 
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
-base_dir = base_dir_local
+# base_dir = base_dir_local
 
 # number of occupied bands
 expt_params['qe_dos_nb_scf'] = (expt_params['n_Si'] * 4 // 2 + expt_params['n_Na']) * 2
@@ -56,7 +56,6 @@ input_data = {
         'ecutwfc': expt_params["qe_dos_ecut"],
         'ecutrho': expt_params['qe_dos_ecutrho'],
         'nbnd': expt_params['qe_dos_nb_scf'],
-        'occupations': 'tetrahedra',
     },
     'ELECTRONS': {
         'mixing_beta': 0.6,
@@ -64,20 +63,15 @@ input_data = {
     },
 }
 
-write(f'{qe_dos_dir}pw_scf.k{k}.in', atoms, input_data=input_data,
+write(f'{qe_dos_dir}pw_scf.k{k}.nk{k_nscf}.in', atoms, input_data=input_data,
       pseudopotentials=pseudos, kpts=expt_params['qe_dos_k_scf'], format='espresso-in')
-# handle incorrecly specified QE parameters
-with open(f'{qe_dos_dir}pw_scf.k{k}.in', 'r') as f:
-    data = f.read().replace("'.TRUE.'", ".TRUE.")
-with open(f'{qe_dos_dir}pw_scf.k{k}.in', 'w') as f:
-    print(data, file=f)
     
 # Non-self-consistent calculation with a finer mesh
 input_data = {
     'CONTROL': {
         'calculation': 'nscf',
         'prefix': prefix,
-        'restart_mode': 'from_scratch',
+        # 'restart_mode': 'from_scratch',
         'outdir': './',
         'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/precision/',
         'verbosity': 'high', 
@@ -86,6 +80,7 @@ input_data = {
         'ecutwfc': expt_params["qe_dos_ecut"],
         'ecutrho': expt_params['qe_dos_ecutrho'],
         'nbnd': expt_params['qe_dos_nb_scf'],
+        'occupations': 'tetrahedra',
     },
     'ELECTRONS': {
         'mixing_beta': 0.6,
@@ -93,16 +88,11 @@ input_data = {
     },
 }
 
-write(f'{qe_dos_dir}pw_nscf.k{k_nscf}.in', atoms, input_data=input_data,
+write(f'{qe_dos_dir}pw_nscf.k{k}.k{k_nscf}.in', atoms, input_data=input_data,
       pseudopotentials=pseudos, kpts=expt_params['qe_dos_k_nscf'], format='espresso-in')
-# handle incorrecly specified QE parameters
-with open(f'{qe_dos_dir}pw_nscf.k{k_nscf}.in', 'r') as f:
-    data = f.read().replace("'.TRUE.'", ".TRUE.")
-with open(f'{qe_dos_dir}pw_nscf.k{k_nscf}.in', 'w') as f:
-    print(data, file=f)
     
 # DOS calculation
-with open(f'{qe_dos_dir}dos.k{k_nscf}.in', 'w') as f:
+with open(f'{qe_dos_dir}dos.k{k}.kn{k_nscf}.in', 'w') as f:
     print(
 f"""&DOS
   prefix='{prefix}',

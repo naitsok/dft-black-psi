@@ -9,7 +9,7 @@ import pickle
 from ase.io import read, write
 
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
-base_dir = base_dir_local
+# base_dir = base_dir_local
 
 # number of occupied bands
 expt_params['qe_eps_nb_scf'] = (expt_params['n_Si'] * 4 // 2 + expt_params['n_Na']) * 2
@@ -57,22 +57,17 @@ input_data = {
         'ecutwfc': expt_params["qe_eps_ecut"],
         'ecutrho': expt_params['qe_eps_ecutrho'],
         'nbnd': expt_params['qe_eps_nb_scf'],
-        'nosym': '.TRUE.',
-        'noinv': '.TRUE.',
+        'nosym': True,
+        'noinv': True,
     },
     'ELECTRONS': {
         'mixing_beta': 0.6,
-        'conv_thr': 1e-10,
+        'conv_thr': 1e-8,
     },
 }
 
 write(f'{qe_eps_dir}pw_scf.k{k}.in', atoms, input_data=input_data,
       pseudopotentials=pseudos, kpts=expt_params['qe_eps_k_scf'], format='espresso-in')
-# handle incorrecly specified QE parameters
-with open(f'{qe_eps_dir}pw_scf.k{k}.in', 'r') as f:
-    data = f.read().replace("'.TRUE.'", ".TRUE.")
-with open(f'{qe_eps_dir}pw_scf.k{k}.in', 'w') as f:
-    print(data, file=f)
     
 # Non-self-consistent calculation with a finer mesh
 input_data = {
@@ -87,22 +82,17 @@ input_data = {
         'ecutwfc': expt_params["qe_eps_ecut"],
         'ecutrho': expt_params['qe_eps_ecutrho'],
         'nbnd': expt_params['qe_eps_nb_nscf'],
-        'nosym': '.TRUE.',
-        'noinv': '.TRUE.',
+        'nosym': True,
+        'noinv': True,
     },
     'ELECTRONS': {
         'mixing_beta': 0.6,
-        'conv_thr': 1e-10,
+        'conv_thr': 1e-8,
     },
 }
 
 write(f'{qe_eps_dir}pw_nscf.k{k_nscf}.in', atoms, input_data=input_data,
       pseudopotentials=pseudos, kpts=expt_params['qe_eps_k_nscf'], format='espresso-in')
-# handle incorrecly specified QE parameters
-with open(f'{qe_eps_dir}pw_nscf.k{k_nscf}.in', 'r') as f:
-    data = f.read().replace("'.TRUE.'", ".TRUE.")
-with open(f'{qe_eps_dir}pw_nscf.k{k_nscf}.in', 'w') as f:
-    print(data, file=f)
 
 # File for epsilon calculation
 with open(f'{qe_eps_dir}eps.k{k}.kn{k_nscf}.in', 'w') as f:
