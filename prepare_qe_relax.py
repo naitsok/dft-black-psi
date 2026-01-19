@@ -33,7 +33,7 @@ if expt_params['n_Na'] > 0:
 input_data = {
     'CONTROL': {
         'calculation': 'vc-relax',
-        'prefix': 'relax_k{k}',
+        'prefix': f'relax_k{k}',
         'restart_mode': 'from_scratch',
         'outdir': './',
         'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/efficiency/',
