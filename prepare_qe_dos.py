@@ -7,6 +7,7 @@ import os
 import pickle
 
 from ase.io import read, write
+from pymatgen.io.espresso.outputs import PWxml
 
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 # base_dir = base_dir_local
@@ -23,14 +24,17 @@ expt_params['qe_dos_ecut'] = 70
 expt_params['qe_dos_ecutrho'] = 600
 prefix = f'dos_k{k}_kn{k_nscf}'
 
-if 'qe_relax_k' in expt_params and \
-    os.path.exists(f"{base_dir}qe_relax/relax.k{expt_params['qe_relax_k'][0]}.out"):
-    atoms = read(f"{base_dir}qe_relax/relax.k{expt_params['qe_relax_k'][0]}.out",
-                 format='espresso-out')
-    atoms.write(f'{base_dir}qe_relax/relax_atoms.cif', format='cif')
-    atoms = read(f'{base_dir}qe_relax/relax_atoms.cif')
-elif os.path.exists(f'{base_dir}qe_relax/relax_atoms.cif'):
-    atoms = read(f'{base_dir}qe_relax/relax_atoms.cif')
+if 'qe_relax_prefix' in expt_params and \
+    os.path.exists(f"{base_dir}qe-relax/{expt_params['qe_relax_prefix']}.xml"):
+    
+    xml = PWxml(f"{base_dir}qe-relax/{expt_params['qe_relax_prefix']}.xml")
+    xml.initial_structure.to(filename=f'{base_dir}qe-relax/{expt_params["qe_relax_prefix"]}_initial.cif', fmt='cif')
+    xml.final_structure.to(filename=f'{base_dir}qe-relax/{expt_params["qe_relax_prefix"]}_final.cif', fmt='cif')
+    
+    atoms = read(f'{base_dir}qe-relax/{expt_params["qe_relax_prefix"]}_final.cif')
+    
+elif os.path.exists(f'{base_dir}qe-relax/{expt_params["qe_relax_prefix"]}_final.cif'):
+    atoms = read(f'{base_dir}qe-relax/{expt_params["qe_relax_prefix"]}_final.cif')
 else:
     atoms = read(f'{base_dir}atoms.cif')
     
