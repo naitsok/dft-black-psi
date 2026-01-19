@@ -13,6 +13,7 @@ base_dir, base_dir_local, expt_params, mixer = get_current_setup()
 
 k = 6
 expt_params['qe_relax_k'] = [k, k, k]
+expt_params['qe_relax_prefix'] = f'relax_k{k}'
 # these are suggested cutoffs for efficienty SPPP
 expt_params['qe_relax_ecut'] = 40
 expt_params['qe_relax_ecutrho'] = 320
@@ -32,7 +33,7 @@ if expt_params['n_Na'] > 0:
 input_data = {
     'CONTROL': {
         'calculation': 'vc-relax',
-        'prefix': 'relax',
+        'prefix': 'relax_k{k}',
         'restart_mode': 'from_scratch',
         'outdir': './',
         'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/efficiency/',
