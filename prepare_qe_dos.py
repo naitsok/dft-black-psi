@@ -15,18 +15,20 @@ base_dir = base_dir_local
 # number of occupied bands
 expt_params['qe_dos_nb_scf'] = (expt_params['n_Si'] * 4 // 2 + expt_params['n_Na']) * 2
 expt_params['qe_dos_nb_nscf'] = expt_params['qe_dos_nb_scf'] # same in examples
-k = 8
+k = 1
 k_nscf = k * 2
 expt_params['qe_dos_k_scf'] = [k, k, k]
 expt_params['qe_dos_k_nscf'] = [k_nscf, k_nscf, k_nscf]
 # In SPPP precision cutoffs are 100 and 800 for Na and 30 and 240 for Si
-expt_params['qe_dos_ecut'] = 70
-expt_params['qe_dos_ecutrho'] = 600
+# In SPPP efficiency cutoffs are 40 and 320 for Na and 30 and 240 for Si
+expt_params['qe_dos_ecut'] = 40
+expt_params['qe_dos_ecutrho'] = 320
 prefix = f'dos_k{k}_kn{k_nscf}'
 
 if 'qe_relax_prefix' in expt_params and \
     os.path.exists(f"{base_dir}qe-relax/{expt_params['qe_relax_prefix']}.xml"):
     
+    print("Founda nd used XML file.")
     xml = PWxml(f"{base_dir}qe-relax/{expt_params['qe_relax_prefix']}.xml")
     xml.initial_structure.to(filename=f'{base_dir}qe-relax/{expt_params["qe_relax_prefix"]}_initial.cif', fmt='cif')
     xml.final_structure.to(filename=f'{base_dir}qe-relax/{expt_params["qe_relax_prefix"]}_final.cif', fmt='cif')
@@ -34,8 +36,10 @@ if 'qe_relax_prefix' in expt_params and \
     atoms = read(f'{base_dir}qe-relax/{expt_params["qe_relax_prefix"]}_final.cif')
     
 elif os.path.exists(f'{base_dir}qe-relax/{expt_params["qe_relax_prefix"]}_final.cif'):
+    print("Found and used *_final.cif")
     atoms = read(f'{base_dir}qe-relax/{expt_params["qe_relax_prefix"]}_final.cif')
 else:
+    print("Found and used atoms.cif")
     atoms = read(f'{base_dir}atoms.cif')
     
 qe_dos_dir = f'{base_dir}qe-dos/'
@@ -53,7 +57,7 @@ input_data = {
         'prefix': prefix,
         'restart_mode': 'from_scratch',
         'outdir': './wfs/',
-        'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/precision/',
+        'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/efficiency/',
         'verbosity': 'high', 
     },
     'SYSTEM' : {
@@ -67,7 +71,14 @@ input_data = {
     },
 }
 
-write(f'{qe_dos_dir}pw_scf.k{k}.nk{k_nscf}.in', atoms, input_data=input_data,
+if expt_params['n_Na'] > 0:
+    pseudos['Na'] = 'Na.US.UPF'
+    # smearing is a must because system with Na becomes metallic
+    input_data['SYSTEM']['occupations'] = 'smearing'
+    input_data['SYSTEM']['smearing'] = 'mp'
+    input_data['SYSTEM']['degauss'] = 0.01
+
+write(f'{qe_dos_dir}pw_scf.k{k}.in', atoms, input_data=input_data,
       pseudopotentials=pseudos, kpts=expt_params['qe_dos_k_scf'], format='espresso-in')
     
 # Non-self-consistent calculation with a finer mesh
@@ -77,7 +88,7 @@ input_data = {
         'prefix': prefix,
         'restart_mode': 'from_scratch',
         'outdir': './wfs/',
-        'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/precision/',
+        'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/efficiency/',
         'verbosity': 'high', 
     },
     'SYSTEM' : {
@@ -92,7 +103,14 @@ input_data = {
     },
 }
 
-write(f'{qe_dos_dir}pw_nscf.k{k}.k{k_nscf}.in', atoms, input_data=input_data,
+if expt_params['n_Na'] > 0:
+    pseudos['Na'] = 'Na.US.UPF'
+    # smearing is a must because system with Na becomes metallic
+    input_data['SYSTEM']['occupations'] = 'smearing'
+    input_data['SYSTEM']['smearing'] = 'mp'
+    input_data['SYSTEM']['degauss'] = 0.01
+
+write(f'{qe_dos_dir}pw_nscf.k{k_nscf}.in', atoms, input_data=input_data,
       pseudopotentials=pseudos, kpts=expt_params['qe_dos_k_nscf'], format='espresso-in')
     
 # DOS calculation
@@ -133,7 +151,7 @@ with open(f'{qe_dos_dir}pw_nscf.k{k_nscf}.sh', 'w') as f:
     
 with open(f'{qe_dos_dir}dos.k{k}.kn{k_nscf}.sh', 'w') as f:
     print(job_header, file=f)
-    print(f'srun dos.x -nk {k*k*k} -nb 2 -ntg 2 -i ./dos.k{k}.kn{k_nscf}.in > ./dos.k{k}.kn{k_nscf}.out', file=f)
+    print(f'srun dos.x -nk {k*k*k} -nb 2 -i ./dos.k{k}.kn{k_nscf}.in > ./dos.k{k}.kn{k_nscf}.out', file=f)
     
 with open(f'{base_dir}expt_params.pkl', 'wb') as f:
     pickle.dump(expt_params, f)

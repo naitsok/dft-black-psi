@@ -20,9 +20,9 @@ setup_paths.insert(0, '/projappl/project_2016203/dft-black-psi/datasets')
 base_name = 'core_hole_wfs'
 epsilon = 11.7
 base_dir, base_dir_local, expt_params, mixer = get_current_setup()
-# base_dir = base_dir_local
+base_dir = base_dir_local
 
-atoms = read(f'{base_dir}atoms.cif')
+atoms = read(f'{base_dir}/qe-relax/{expt_params["qe_relax_prefix"]}_final.cif')
 # Getting atom indices to calculate core hole energy for
 core_hole_indices = []
 core_hole_dist = []
@@ -34,19 +34,19 @@ if expt_params['n_Na'] == 0:
     center = atoms.get_cell().sum(axis=0) / 2
     # Find atom closest to the center
     distances = [np.linalg.norm(atom.position - center) for atom in atoms]
-    core_hole_indices.append(np.argmin(distances))
-    core_hole_dist.append(np.float64(0))
+    core_hole_indices = np.array(np.argmin(distances))
+    core_hole_dist = np.array(np.float64(0))
 else:
     # Find Na atom and get Si indices close to it
     na_idx = int(np.where(np.array(atoms.get_chemical_symbols()) == 'Na')[0][0])
     i_idx, j_idx, dist = neighbor_list('ijd', atoms, cutoff=4.0)
     unique_si_dist, unique_si_idx = np.unique(dist.round(decimals=6)[i_idx == na_idx], return_index=True)
     
-    core_hole_indices.append(j_idx[i_idx == na_idx][unique_si_idx])
-    core_hole_dist.append(dist.round(decimals=6)[i_idx == na_idx][unique_si_idx])
+    core_hole_indices = np.array(j_idx[i_idx == na_idx][unique_si_idx])
+    core_hole_dist = np.array(dist.round(decimals=6)[i_idx == na_idx][unique_si_idx])
     # also append the 0 Si atom as the most distant from Na defect for large supercells
-    core_hole_indices.insert(0, np.int64(0))
-    core_hole_dist.insert(0, atoms.get_distance(0, na_idx).round(decimals=6))
+    core_hole_indices = np.append(core_hole_indices, 0)
+    core_hole_dist = np.append(core_hole_dist, atoms.get_distance(0, na_idx).round(decimals=6))
 
 
 for i, core_hole_idx in enumerate(core_hole_indices):
@@ -56,21 +56,23 @@ for i, core_hole_idx in enumerate(core_hole_indices):
     
     atoms = read(f'{base_dir}atoms.cif')
     calc_gs = GPAW(mode='fd',
-                   h=0.2,
+                   h=0.1,
                    txt=None, # f'{base_dir}{base_name}_gs.txt',
-                   xc='PBE')
+                   xc='PBE',
+                   maxiter=3000)
     atoms.calc = calc_gs
     e_gs = atoms.get_potential_energy() + calc_gs.get_reference_energy()
     # calc_gs.write(f'{base_dir}{base_name}_gs.gpw', mode='all')
     
     calc_ch = GPAW(mode='fd',
-                   h=0.2,
+                   h=0.1,
                    txt=None, # f'{base_dir}{base_name}_ch.txt',
                    xc='PBE',
                    charge=-1,
                    spinpol=True,
                    occupations=FermiDirac(0.0, fixmagmom=True),
-                   setups=core_hole_setup)
+                   setups=core_hole_setup,
+                   maxiter=3000)
     atoms[core_hole_idx].magmom = 1
     atoms.calc = calc_ch
     e_ch = atoms.get_potential_energy() + calc_ch.get_reference_energy()
