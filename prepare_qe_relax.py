@@ -14,10 +14,9 @@ base_dir = base_dir_local
 k = 1
 expt_params['qe_relax_k'] = [k, k, k]
 # these are suggested cutoffs for efficienty SPPP
-expt_params['qe_relax_ecut'] = 65
-expt_params['qe_relax_ecutrho'] = 650
-expt_params['qe_relax_pseudos'] = 'US'
-expt_params['qe_relax_prefix'] = f'relax_k{k}_{expt_params["qe_relax_pseudos"]}'
+expt_params['qe_relax_ecut'] = 40
+expt_params['qe_relax_ecutrho'] = 320
+expt_params['qe_relax_prefix'] = f'relax_k{k}'
 
 # for now does not handle charged defects
 atoms = read(f'{base_dir}atoms.cif')
@@ -27,15 +26,15 @@ qe_relax_dir = f'{base_dir}qe-relax/'
 if not os.path.exists(qe_relax_dir):
     os.mkdir(qe_relax_dir)
 
-pseudos = { 'Si': f'Si.{expt_params["qe_relax_pseudos"]}.UPF' }
+pseudos = { 'Si': 'Si.US.UPF' }
 
 input_data = {
     'CONTROL': {
         'calculation': 'vc-relax',
         'prefix': expt_params['qe_relax_prefix'],
         'restart_mode': 'from_scratch',
-        'outdir': './',
-        'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/precision/',
+        'outdir': './wfs/',
+        'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/efficiency/',
         'verbosity': 'high',
         'etot_conv_thr': 1e-6,
         'forc_conv_thr': 1e-5,
@@ -48,6 +47,10 @@ input_data = {
     'ELECTRONS': {
         'mixing_beta': 0.3,
         'conv_thr': 1e-8,
+        'diagonalization': 'david',
+    },
+    'IONS': {
+        'ion_dynamics': 'bfgs', # bfgs (default), damp
     },
     'CELL': {
         'cell_dofree': 'all',
@@ -56,7 +59,7 @@ input_data = {
 }
 
 if expt_params['n_Na'] > 0:
-    pseudos['Na'] = f'Na.{expt_params["qe_relax_pseudos"]}.UPF'
+    pseudos['Na'] = f'Na.US.UPF'
     # smearing is a must because system with Na becomes metallic
     input_data['SYSTEM']['occupations'] = 'smearing'
     input_data['SYSTEM']['smearing'] = 'mv'
@@ -64,18 +67,13 @@ if expt_params['n_Na'] > 0:
 
 write(f'{qe_relax_dir}relax.k{k}.in', atoms, input_data=input_data,
       pseudopotentials=pseudos, kpts=expt_params['qe_relax_k'], format='espresso-in')
-# handle incorrecly specified QE parameters
-with open(f'{qe_relax_dir}relax.k{k}.in', 'r') as f:
-    data = f.read().replace("'.TRUE.'", ".TRUE.")
-with open(f'{qe_relax_dir}relax.k{k}.in', 'w') as f:
-    print(data, file=f)
-    
+
 # jobs file templates
 job_header = """#!/bin/bash
 #SBATCH --account=<project>
 #SBATCH --partition=medium
 #SBATCH --time=20:00:00
-#SBATCH --nodes=2
+#SBATCH --nodes=1
 #SBATCH --ntasks-per-node=128
 #SBATCH --cpus-per-task=1
 #SBATCH --account=project_2016203
@@ -86,9 +84,9 @@ module purge
 module load quantum-espresso/7.5\n
 """
 # this is exemplary sbatch file, set -nk, -nb, -ntg by hand in the file
-with open(f'{qe_relax_dir}relax.k{k}.{expt_params["qe_relax_pseudos"]}.sh', 'w') as f:
+with open(f'{qe_relax_dir}relax.k{k}.sh', 'w') as f:
     print(job_header, file=f)
-    print(f'srun pw.x -nk {k*k*k} -nb 2 -ntg 2 -i ./relax.k{k}.{expt_params["qe_relax_pseudos"]}.in > ./relax.k{k}.{expt_params["qe_relax_pseudos"]}.out', file=f)
+    print(f'srun pw.x -nk {k*k*k} -nb 1 -ntb 1 -i ./relax.k{k}.in > ./relax.k{k}.out', file=f)
     
 with open(f'{base_dir}expt_params.pkl', 'wb') as f:
     pickle.dump(expt_params, f)
