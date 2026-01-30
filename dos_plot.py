@@ -3,70 +3,86 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from utils import get_current_setup
 
+import os
+import pickle
 import numpy as np
 import matplotlib.pyplot as plt
 
+from ase.io import read, write
 
-base_dir, base_dir_local, expt_params, mixer = get_current_setup()
-base_dir = base_dir_local
 
-gpaw_files = [
-    'bse_plus_wfs',
-    'bse_plus_wfs_fixed_high',
-    'bse_plus_wfs_fixed_low',
-    'bse_wfs',
-    'bse_wfs_diag',
-    'linear_wfs',
-    'relax_stage2',
-    # 'g0w0_bse_wfs_diag',
+base_dir = './data'
+
+dos_si2 = np.loadtxt(f'{base_dir}/si2.na0.q0/qe-dos/dos.dat')
+atoms = read(f'{base_dir}/si2.na0.q0/qe-dos/pw_nscf*.out', format='espresso-out')
+fermi_si2 = atoms.calc.get_fermi_level()
+dos_si2[:, 0] = dos_si2[:, 0] - fermi_si2
+dos_si2[:, 1] = dos_si2[:, 1] / 2.
+
+cell_dirs = [
+    ['si8.na0.q0',
+    'si8.na1.int.tetra.q0',
+    'si7.na1.sub.q0',],
+    ['si16.na0.q0',
+    'si16.na1.int.tetra.q0',
+    'si15.na1.sub.q0',],
+    ['si54.na0.q0',
+    'si54.na1.int.tetra.q0',
+    'si53.na1.sub.q0',],
+    ['si64.na0.q0',
+    'si64.na1.int.tetra.q0',
+    'si63.na1.sub.q0',],
+    ['si128.na0.q0',
+    'si128.na1.int.tetra.q0',
+    'si127.na1.sub.q0',],
+    ['si216.na0.q0',
+    'si216.na1.int.tetra.q0',
+    'si215.na1.sub.q0',],
+    ['si512.na0.q0',
+    'si512.na1.int.tetra.q0',
+    'si511.na1.sub.q0',],
 ]
+dos_cells = []
+for na_type_dirs in cell_dirs:
+    na_types = []
+    for cell_dir in na_type_dirs:
+        if os.path.exists(f'{base_dir}/{cell_dir}/qe-dos/dos.dat'):
+            dos_data = np.loadtxt(f'{base_dir}/{cell_dir}/qe-dos/dos.dat')
+            atoms = read(f'{base_dir}/{cell_dir}/qe-dos/pw_nscf*.out', format='espresso-out')
+            fermi = atoms.calc.get_fermi_level()
+            with open(f'{base_dir}/{cell_dir}/expt_params.pkl', 'rb') as f:
+                expt_params = pickle.load(f)
+            dos_data[:, 0] = dos_data[:, 0] - fermi
+            dos_data[:, 1] = dos_data[:, 1] / (expt_params['n_Si'] + expt_params['n_Na'])
+            na_types.append(dos_data)
+    dos_cells.append(na_types)
+    
 
-sample_dirs = [
-    'si8.na0.q0',
-    'si16.na0.q0',
-]
 
-# compare DOS from different GPAW calculators
-plt.figure(figsize=(14, 6))
-for gpaw_file in gpaw_files:
-    dos_pw = np.loadtxt(f'{base_dir}{gpaw_file}_dos.dat')
-    plt.plot(dos_pw[:, 0], dos_pw[:, 1], label=gpaw_file, linestyle='-')
-plt.axvline(0, color='black', linestyle='--', label='Fermi Level')
-plt.xlabel('Energy [eV]')
-plt.ylabel('Density of States [states/eV]')
-plt.title('Density of states for different calculators')
+# plot DOS for different cell sizes
+plt.figure(figsize=(16, 8))
+plt.subplot(2, 4, 1)
+plt.plot(dos_si2[:, 0], dos_si2[:, 1], label='si2')
+plt.axvline(x=0, linewidth=0.5, linestyle='--')
 plt.legend()
-plt.grid()
+for i in range(len(dos_cells)):
+    plt.subplot(2, 4, i + 2)
+    for j, dos in enumerate(dos_cells[i]):
+        plt.plot(dos[:, 0], dos[:, 1], label=cell_dirs[i][j])
+    plt.axvline(x=0, linewidth=0.5, linestyle='--')
+    plt.legend()
 plt.draw()
 plt.pause(0.1)
 
-# plot different samples non-shifted and shifted DOS
-base_dir = './data/'
-plt.figure(figsize=(14, 6))
-for sample_dir in sample_dirs:
-    dos_pw = np.loadtxt(f'{base_dir}{sample_dir}/relax_stage2_dos.dat')
-    plt.plot(dos_pw[:, 0], dos_pw[:, 1], label=sample_dir, linestyle='-')
-plt.axvline(0, color='black', linestyle='--', label='Fermi Level')
-plt.axvline(-0.25, color='black', linestyle='--')
-plt.xlabel('Energy [eV]')
-plt.ylabel('Density of States [states/eV]')
-plt.title('Density of states for different samples')
-plt.legend()
-plt.grid()
-plt.draw()
-plt.pause(0.1)
 
-plt.figure(figsize=(14, 6))
-for sample_dir in sample_dirs:
-    dos_pw = np.loadtxt(f'{base_dir}{sample_dir}/relax_stage2_dos_shifted.dat')
-    plt.plot(dos_pw[:, 0], dos_pw[:, 1], label=sample_dir, linestyle='-')
-plt.axvline(0, color='black', linestyle='--', label='Fermi Level')
-plt.axvline(-0.25, color='black', linestyle='--')
-plt.xlabel('Energy [eV]')
-plt.ylabel('Density of States [states/eV]')
-plt.title('Density of states shifted for different samples')
-plt.legend()
-plt.grid()
+plt.figure(figsize=(18, 6))
+for j in range(3):
+    plt.subplot(1, 3, j)
+    plt.plot(dos_si2[:, 0], dos_si2[:, 1], label='si2')
+    for i in range(len(dos_cells)):
+        plt.plot(dos_cells[i][j][:, 0], dos_cells[i][j][:, 1], label=cell_dirs[i][j])
+    plt.axvline(x=0, linewidth=0.5, linestyle='--')
+    plt.legend()
 plt.draw()
 plt.pause(0.1)
 

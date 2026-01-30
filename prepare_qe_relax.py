@@ -28,7 +28,7 @@ def prepare_qe_relax(base_dir, expt_params, k):
     
     # for now does not handle charged defects
     atoms = read(f'{base_dir}atoms.cif')
-    atoms.rattle(0.01)
+    atoms.rattle(0.005)
     
     qe_relax_dir = f'{base_dir}qe-relax/'
     if not os.path.exists(qe_relax_dir):
@@ -77,6 +77,11 @@ def prepare_qe_relax(base_dir, expt_params, k):
           pseudopotentials=pseudos, kpts=expt_params['qe_relax_k'], format='espresso-in')
     
     n_nodes = 1 if expt_params['n_Si'] <= 216 else 2
+    
+    # koffset = [0, 0, 0]
+    # if k % 1 == 0:
+    #     koffset = [1, 1, 1]
+    
     k_par = k ** 3
     if k_par > 64:
         k_par = 64
@@ -128,9 +133,10 @@ def prepare_qe_relax_all(base_dir, sc_sizes, cubic_types, kpts, na_type, charge)
 if __name__ == '__main__':
     base_dir, base_dir_local, expt_params, mixer = get_current_setup()
     base_dir = base_dir_local
-    k = 1
+    k = 4
     prepare_qe_relax(base_dir, expt_params, k)
     
+    """
     base_dir = './data/'
     sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, False, True, True, True, True, True]
@@ -146,3 +152,4 @@ if __name__ == '__main__':
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [4, 2, 1, 4, 2, 1, 1, 1]
     prepare_qe_relax_all(base_dir, sc_sizes, cubic_types, kpts, NaType.INTERSTITIAL_TETRAHEDRAL, 0)
+    """
