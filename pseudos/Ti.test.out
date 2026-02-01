@@ -1,0 +1,99 @@
+
+     Program LD1 v.7.5 starts on  1Feb2026 at 20:15:28 
+
+     This program is part of the open-source Quantum ESPRESSO suite
+     for quantum simulation of materials; please cite
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 21 395502 (2009);
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 29 465901 (2017);
+         "P. Giannozzi et al., J. Chem. Phys. 152 154105 (2020);
+          URL http://www.quantum-espresso.org", 
+     in publications or presentations arising from this work. More details at
+     http://www.quantum-espresso.org/quote
+
+     Parallel version (MPI & OpenMP), running on      10 processor cores
+     Number of MPI processes:                 1
+     Threads/MPI process:                    10
+
+     MPI processes distributed on     1 nodes
+     57530 MiB available memory on the printing compute node when the environment starts
+
+     Waiting for input...
+     Reading input from standard input
+     --------------------------- All-electron run ----------------------------
+
+                                                                                
+     scalar relativistic calculation
+
+     atomic number is 22.00
+     dft =PBE   lsd =0 sic =0 latt =0  beta=0.20 tr2=1.0E-14
+     Exchange-correlation= PBE
+                           (   1   4   3   4   0   0   0)
+     mesh =1177 r(mesh) = 100.37945 a.u. xmin = -7.00 dx = 0.01250
+     1 Ry =  13.60569312 eV, c = 137.03599908
+
+     n l     nl                  e(Ry)          e(Ha)          e(eV)
+     1 0     1S 1( 2.00)      -357.8563      -178.9282     -4868.8833
+     2 0     2S 1( 2.00)       -39.4641       -19.7321      -536.9370
+     2 1     2P 1( 6.00)       -32.6525       -16.3262      -444.2596
+     3 0     3S 1( 2.00)        -4.6035        -2.3017       -62.6334
+     3 1     3P 1( 6.00)        -2.8562        -1.4281       -38.8608
+     3 2     3D 1( 2.00)        -0.3130        -0.1565        -4.2588
+     4 0     4S 1( 2.00)        -0.3283        -0.1641        -4.4667
+     4 1     4P 1( 0.00)        -0.1078        -0.0539        -1.4663
+
+     final scf error:  4.3E-15 reached in  24 iterations
+
+     Etot =   -1707.131133 Ry,    -853.565567 Ha,  -23226.702321 eV
+
+     Ekin =    1721.499962 Ry,     860.749981 Ha,   23422.200193 eV
+     Encl =   -4058.485530 Ry,   -2029.242765 Ha,  -55218.508665 eV
+     Eh   =     713.696309 Ry,     356.848154 Ha,    9710.332963 eV
+     Exc  =     -83.841874 Ry,     -41.920937 Ha,   -1140.726812 eV
+
+
+     normalization and overlap integrals
+
+     s(1S/1S) =  1.000000  <r> =   0.0696  <r2> =    0.0065  r(max) =   0.0455
+     s(1S/2S) = -0.002190
+     s(1S/3S) = -0.000785
+     s(1S/4S) = -0.000211
+     s(2S/2S) =  1.000000  <r> =   0.3249  <r2> =    0.1249  r(max) =   0.2682
+     s(2S/3S) = -0.000435
+     s(2S/4S) = -0.000115
+     s(2P/2P) =  1.000000  <r> =   0.2899  <r2> =    0.1037  r(max) =   0.2196
+     s(2P/3P) = -0.000339
+     s(2P/4P) = -0.000067
+     s(3S/3S) =  1.000000  <r> =   1.0069  <r2> =    1.1699  r(max) =   0.8685
+     s(3S/4S) = -0.000064
+     s(3P/3P) =  1.000000  <r> =   1.0860  <r2> =    1.3907  r(max) =   0.9016
+     s(3P/4P) = -0.000039
+     s(3D/3D) =  1.000000  <r> =   1.6171  <r2> =    3.5729  r(max) =   0.9841
+     s(4S/4S) =  1.000000  <r> =   3.5139  <r2> =   14.2499  r(max) =   2.9196
+     s(4P/4P) =  1.000000  <r> =   4.8655  <r2> =   27.9402  r(max) =   3.7960
+
+     ------------------------ End of All-electron run ------------------------
+
+
+     --------------------- Generating NC pseudopotential ---------------------
+
+
+      Generating local pot.: lloc=1, matching radius rcloc =   2.9000
+
+      Computing core charge for nlcc: 
+
+       r > 1.73 : true rho core
+       r < 1.73 : rho core = a sin(br)/r    a=   2.40  b=   1.56
+
+      Integrated core pseudo-charge :   3.43
+
+
+      Wfc   4S  rcut= 2.883  Estimated cut-off energy=       14.82 Ry
+     l=   0 Node at 0.71997236
+      This function has    1 nodes for 0 < r <    2.883
+
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+     Error in routine compute_phi (1):
+     phi has nodes before r_c
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+     stopping ...

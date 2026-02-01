@@ -113,6 +113,16 @@ def prepare_qe_dos(base_dir, expt_params, k):
     /""",
     file=f)
         
+    # PDOS calculation
+    with open(f'{qe_dos_dir}pdos.k{k}.kn{k_nscf}.in', 'w') as f:
+        print(
+    f"""&PROJWFC
+  prefix='{prefix}',
+  outdir='./wfs/',
+  filpdos='pdos.dat'
+    /""",
+    file=f)
+        
     n_nodes = 1 if expt_params['n_Si'] <= 216 else 2
     
     k_par = k ** 3
@@ -148,6 +158,10 @@ module load quantum-espresso/7.5\n
     with open(f'{qe_dos_dir}dos.k{k}.kn{k_nscf}.sh', 'w') as f:
         print(job_header, file=f)
         print(f'srun dos.x -nk {k_par} -nb 1 -i ./dos.k{k}.kn{k_nscf}.in > ./dos.k{k}.kn{k_nscf}.out', file=f)
+        print(f'srun projwfc.x -nk {k_par} -nb 1 -i ./pdos.k{k}.kn{k_nscf}.in > ./pdos.k{k}.kn{k_nscf}.out', file=f)
+        print(f'srun sumpdos.x *\\(Si\\)* > ./sum_pdos.k{k}.kn{k_nscf}_si.out', file=f)
+        if expt_params['n_Na'] > 0:
+            print(f'srun sumpdos.x *\\(Na\\)* > ./sum_pdos.k{k}.kn{k_nscf}_na.out', file=f)
         
     with open(f'{base_dir}expt_params.pkl', 'wb') as f:
         pickle.dump(expt_params, f)

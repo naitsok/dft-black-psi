@@ -1,0 +1,13 @@
+&input
+    title='Si All Electron Check',
+    zed=14.0,
+    iswitch=1,
+    dft='PBE',
+/
+6
+1S  1  0  2.0
+2S  2  0  2.0
+2P  2  1  6.0
+3S  3  0  2.0
+3P  3  1  2.0
+3D  3  2  0.0

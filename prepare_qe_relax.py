@@ -134,9 +134,9 @@ if __name__ == '__main__':
     base_dir, base_dir_local, expt_params, mixer = get_current_setup()
     base_dir = base_dir_local
     k = 4
-    prepare_qe_relax(base_dir, expt_params, k)
+    # prepare_qe_relax(base_dir, expt_params, k)
     
-    """
+    
     base_dir = './data/'
     sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, False, True, True, True, True, True]
@@ -152,4 +152,4 @@ if __name__ == '__main__':
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [4, 2, 1, 4, 2, 1, 1, 1]
     prepare_qe_relax_all(base_dir, sc_sizes, cubic_types, kpts, NaType.INTERSTITIAL_TETRAHEDRAL, 0)
-    """
+    

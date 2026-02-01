@@ -1,0 +1,21 @@
+&input
+   iswitch=3,
+   zed=14.0,
+   title='Si_Hole',
+   dft='PBE'
+/
+&inputp
+   pseudotype=1,
+   file_pseudop='Si_hole.upf'
+/
+3
+3S  3  0  2.0  0.0  1.6  1.6
+3P  3  1  2.0  0.0  1.6  1.6
+3D  3  2  0.0  0.0  1.6  1.6
+6
+1S  1  0  2.0
+2S  2  0  2.0
+2P  2  1  5.0
+3S  3  0  2.0
+3P  3  1  2.0
+3D  3  2  0.0
