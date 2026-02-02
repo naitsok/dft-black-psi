@@ -53,7 +53,7 @@ def prepare_qe_relax(base_dir, expt_params, k):
             'ecutrho': expt_params['qe_relax_ecutrho'],
         },
         'ELECTRONS': {
-            'mixing_beta': 0.3,
+            'mixing_beta': 0.6,
             'conv_thr': 1e-8,
             'diagonalization': 'david',
         },
@@ -71,7 +71,7 @@ def prepare_qe_relax(base_dir, expt_params, k):
         # smearing is a must because system with Na becomes metallic
         input_data['SYSTEM']['occupations'] = 'smearing'
         input_data['SYSTEM']['smearing'] = 'mv'
-        input_data['SYSTEM']['degauss'] = 0.05
+        input_data['SYSTEM']['degauss'] = 0.02
     
     write(f'{qe_relax_dir}relax.k{k}.in', atoms, input_data=input_data,
           pseudopotentials=pseudos, kpts=expt_params['qe_relax_k'], format='espresso-in')

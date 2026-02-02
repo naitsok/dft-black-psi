@@ -22,19 +22,19 @@ def prepare_cifs(base_dir, sc_sizes, cubic_types, na_type, charge):
         
         if na_type == NaType.SUBSTITUTIONAL:
             # Get supercell center (Cartesian coordinates)
-            center = atoms.get_cell().sum(axis=0) / 2
+            # center = atoms.get_cell().sum(axis=0) / 2
             # Find atom closest to the center
-            distances = [np.linalg.norm(atom.position - center) for atom in atoms]
-            central_index = int(np.argmin(distances))
-            print(f"Central atom index: {central_index}, position: {atoms[central_index].position}")
+            # distances = [np.linalg.norm(atom.position - center) for atom in atoms]
+            # central_index = int(np.argmin(distances))
+            # print(f"Central atom index: {central_index}, position: {atoms[central_index].position}")
 
             # Replace the center atom to Na
-            atoms[central_index].symbol = 'Na'
+            atoms[0].symbol = 'Na'
             
         if na_type == NaType.INTERSTITIAL_TETRAHEDRAL:
             # Tetrahedral interstitial Na at the center of the supercell
             # Tetrahedral site fractional coordinates in diamond cubic: (1/2, 1/2, 1/2)
-            frac_pos = np.array([0.5, 0.5, 0.5])
+            frac_pos = np.array([0.5, 0.5, 0.5]) / sc_size
             tetra_pos = frac_pos @ atoms.get_cell()
             atoms.append(Atom('Na', position=tetra_pos))
             

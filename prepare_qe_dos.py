@@ -86,7 +86,7 @@ def prepare_qe_dos(base_dir, expt_params, k):
         # smearing is a must because system with Na becomes metallic
         input_data['SYSTEM']['occupations'] = 'smearing'
         input_data['SYSTEM']['smearing'] = 'mv'
-        input_data['SYSTEM']['degauss'] = 0.05
+        input_data['SYSTEM']['degauss'] = 0.02
     
     write(f'{qe_dos_dir}pw_scf.k{k}.in', atoms, input_data=input_data,
           pseudopotentials=pseudos, kpts=expt_params['qe_dos_k_scf'], format='espresso-in')
@@ -159,9 +159,12 @@ module load quantum-espresso/7.5\n
         print(job_header, file=f)
         print(f'srun dos.x -nk {k_par} -nb 1 -i ./dos.k{k}.kn{k_nscf}.in > ./dos.k{k}.kn{k_nscf}.out', file=f)
         print(f'srun projwfc.x -nk {k_par} -nb 1 -i ./pdos.k{k}.kn{k_nscf}.in > ./pdos.k{k}.kn{k_nscf}.out', file=f)
-        print(f'srun sumpdos.x *\\(Si\\)* > ./sum_pdos.k{k}.kn{k_nscf}_si.out', file=f)
+        print(f'srun sumpdos.x *\\(Si\\)* > ./sum_pdos.k{k}.kn{k_nscf}_si.dat', file=f)
+        print(f'srun sumpdos.x *\\(Si\\)*\\(s\\) > ./pdos.k{k}.kn{k_nscf}_si_s.dat', file=f)
+        print(f'srun sumpdos.x *\\(Si\\)*\\(p\\) > ./pdos.k{k}.kn{k_nscf}_si_p.dat', file=f)
         if expt_params['n_Na'] > 0:
-            print(f'srun sumpdos.x *\\(Na\\)* > ./sum_pdos.k{k}.kn{k_nscf}_na.out', file=f)
+            print(f'srun sumpdos.x *\\(Na\\)* > ./sum_pdos.k{k}.kn{k_nscf}_na.dat', file=f)
+            print(f'srun sumpdos.x *\\(Na\\)*\\(s\\) > ./pdos.k{k}.kn{k_nscf}_na_s.dat', file=f)
         
     with open(f'{base_dir}expt_params.pkl', 'wb') as f:
         pickle.dump(expt_params, f)
