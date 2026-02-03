@@ -84,6 +84,7 @@ def prepare_qe_dos(base_dir, expt_params, k):
     if expt_params['n_Na'] > 0:
         pseudos['Na'] = 'Na.US.UPF'
         # smearing is a must because system with Na becomes metallic
+        input_data['SYSTEM']['nosym'] = True
         input_data['SYSTEM']['occupations'] = 'smearing'
         input_data['SYSTEM']['smearing'] = 'mv'
         input_data['SYSTEM']['degauss'] = 0.02
@@ -110,7 +111,7 @@ def prepare_qe_dos(base_dir, expt_params, k):
   fildos='dos.dat',
   emin=-9.0,
   emax=16.0
-    /""",
+/""",
     file=f)
         
     # PDOS calculation
@@ -120,7 +121,7 @@ def prepare_qe_dos(base_dir, expt_params, k):
   prefix='{prefix}',
   outdir='./wfs/',
   filpdos='pdos.dat'
-    /""",
+/""",
     file=f)
         
     n_nodes = 1 if expt_params['n_Si'] <= 216 else 2
@@ -165,6 +166,52 @@ module load quantum-espresso/7.5\n
         if expt_params['n_Na'] > 0:
             print(f'srun sumpdos.x *\\(Na\\)* > ./sum_pdos.k{k}.kn{k_nscf}_na.dat', file=f)
             print(f'srun sumpdos.x *\\(Na\\)*\\(s\\) > ./pdos.k{k}.kn{k_nscf}_na_s.dat', file=f)
+            
+    # bands calculation G - X
+    input_data_bands = {
+        'CONTROL': {
+            'calculation': 'bands',
+            'prefix': prefix,
+            'restart_mode': 'from_scratch',
+            'outdir': './wfs/',
+            'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/efficiency/',
+            'verbosity': 'high', 
+        },
+        'SYSTEM' : {
+            'ecutwfc': expt_params["qe_dos_ecut"],
+            'ecutrho': expt_params['qe_dos_ecutrho'],
+            'nbnd': expt_params['qe_dos_nb_scf'],
+        },
+        'ELECTRONS': {
+            'mixing_beta': 0.6,
+            'conv_thr': 1e-8,
+        },
+    }
+    kpts_bands = np.array([
+        [0.0000, 0.5000, 0.0000, 20],  # !L
+        [0.0000, 0.0000, 0.0000, 30],  # !G
+        [-0.500, 0.0000, -0.500, 10],  # !X
+        [-0.375, 0.2500, -0.375, 30],  # !U
+        [0.0000, 0.0000, 0.0000, 20],  # !G
+        ])
+    
+    write(f'{qe_dos_dir}pw_bands.k{k}.in', atoms, input_data=input_data_bands,
+          pseudopotentials=pseudos, kpts=kpts_bands, format='espresso-in')
+    
+    # bands calculation
+    with open(f'{qe_dos_dir}bands.k{k}.in', 'w') as f:
+        print(
+    f"""&BANDS
+  prefix='{prefix}',
+  outdir='./wfs/',
+  filband='bands.dat',
+/""",
+    file=f)
+        
+    with open(f'{qe_dos_dir}bands.k{k}.sh', 'w') as f:
+        print(job_header, file=f)
+        print(f'srun pw.x -nk {k_par} -nb 1 -ntg 1 -i ./pw_bands.k{k}.in > ./pw_bands.k{k}.out', file=f)
+        print(f'srun bands.x -nk {k_par} -nb 1 -i ./bands.k{k}.in > ./bands.k{k}.out', file=f)
         
     with open(f'{base_dir}expt_params.pkl', 'wb') as f:
         pickle.dump(expt_params, f)

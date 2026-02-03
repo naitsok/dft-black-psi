@@ -69,7 +69,7 @@ def prepare_cifs(base_dir, sc_sizes, cubic_types, na_type, charge):
         
 
 base_dir = '/scratch/project_2016203/'
-# base_dir = './data/'
+base_dir = './data/'
 
 # create Si cells
 sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4, 5]
