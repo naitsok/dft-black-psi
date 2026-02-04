@@ -74,6 +74,7 @@ def prepare_qe_dos(base_dir, expt_params, k):
             'ecutwfc': expt_params["qe_dos_ecut"],
             'ecutrho': expt_params['qe_dos_ecutrho'],
             'nbnd': expt_params['qe_dos_nb_scf'],
+            'nosym': True,
         },
         'ELECTRONS': {
             'mixing_beta': 0.6,
@@ -181,6 +182,7 @@ module load quantum-espresso/7.5\n
             'ecutwfc': expt_params["qe_dos_ecut"],
             'ecutrho': expt_params['qe_dos_ecutrho'],
             'nbnd': expt_params['qe_dos_nb_scf'],
+            'nosym': True,
         },
         'ELECTRONS': {
             'mixing_beta': 0.6,
@@ -196,7 +198,22 @@ module load quantum-espresso/7.5\n
         ])
     
     write(f'{qe_dos_dir}pw_bands.k{k}.in', atoms, input_data=input_data_bands,
-          pseudopotentials=pseudos, kpts=kpts_bands, format='espresso-in')
+          pseudopotentials=pseudos, kpts=None, format='espresso-in')
+    with open(f'{qe_dos_dir}pw_bands.k{k}.in', 'r') as f:
+        pw_bands_in = f.read()
+    pw_bands_in = pw_bands_in.replace('K_POINTS gamma\n\n', '')
+    pw_bands_in = pw_bands_in + """
+K_POINTS {crystal_b}
+5
+0.00000000000000 0.50000000000000 0.00000000000000 20 !L
+0.00000000000000 0.00000000000000 0.00000000000000 30 !G
+-0.50000000000000 0.00000000000000 -0.50000000000000 10 !X
+-0.37500000000000 0.25000000000000 -0.37500000000000 30 !U
+0.00000000000000 0.00000000000000 0.00000000000000 20 !G
+
+"""
+    with open(f'{qe_dos_dir}pw_bands.k{k}.in', 'w') as f:
+        print(pw_bands_in, file=f)
     
     # bands calculation
     with open(f'{qe_dos_dir}bands.k{k}.in', 'w') as f:
