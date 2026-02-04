@@ -189,13 +189,6 @@ module load quantum-espresso/7.5\n
             'conv_thr': 1e-8,
         },
     }
-    kpts_bands = np.array([
-        [0.0000, 0.5000, 0.0000, 20],  # !L
-        [0.0000, 0.0000, 0.0000, 30],  # !G
-        [-0.500, 0.0000, -0.500, 10],  # !X
-        [-0.375, 0.2500, -0.375, 30],  # !U
-        [0.0000, 0.0000, 0.0000, 20],  # !G
-        ])
     
     write(f'{qe_dos_dir}pw_bands.k{k}.in', atoms, input_data=input_data_bands,
           pseudopotentials=pseudos, kpts=None, format='espresso-in')

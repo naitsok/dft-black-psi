@@ -7,7 +7,7 @@ FILE_TO_SBATCH="pw_scf.k*.sh"
 
 for dir in "${TARGET_DIRS1[@]"; do
     if [ -d "$dir" ]; then
-        target_path="$dir/$FILE_TO_SBATCH"
+        target_path="/scratch/project_2016203/$dir/qe-dos/$FILE_TO_SBATCH"
         
         if [ -f "$target_path" ]; then
             echo "Sbatching $target_path..."
