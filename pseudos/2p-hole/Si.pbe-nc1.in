@@ -1,0 +1,25 @@
+&input
+   title='Si.pbe-nc1',
+   zed=14.0,
+   rel=1,
+   iswitch=3,
+   dft='PBE'
+ /
+6
+1S  1  0  2.0
+2S  2  0  2.0
+2P  2  1  6.0
+3S  3  0  2.0
+3P  3  1  2.0
+3D  3  2  0.0
+ &inputp
+   pseudotype=1,
+   file_pseudopw='Si.pbe-nc1.UPF',
+   lloc=2,
+   nlcc=.true.,
+   tm=.true.
+ /
+3
+3S  1  0  2.00  0.00  1.80  1.80  0.0
+3P  2  1  2.00  0.00  1.80  1.80  0.0
+3D  3  2  0.00  0.10  1.80  1.80  0.0
