@@ -84,39 +84,14 @@ def prepare_qe_eps(base_dir, expt_params, k):
         # smearing is a must because system with Na becomes metallic
         input_data['SYSTEM']['occupations'] = 'smearing'
         input_data['SYSTEM']['smearing'] = 'mv'
-        input_data['SYSTEM']['degauss'] = 0.05
+        input_data['SYSTEM']['degauss'] = 0.02
     
     write(f'{qe_eps_dir}pw_scf.k{k}.in', atoms, input_data=input_data,
           pseudopotentials=pseudos, kpts=expt_params['qe_eps_k_scf'], format='espresso-in')
         
     # Non-self-consistent calculation with a finer mesh
-    input_data = {
-        'CONTROL': {
-            'calculation': 'nscf',
-            'prefix': prefix,
-            'outdir': './wfs/',
-            'pseudo_dir': '/projappl/project_2016203/dft-black-psi/pseudos/',
-            'verbosity': 'high', 
-        },
-        'SYSTEM' : {
-            'ecutwfc': expt_params["qe_eps_ecut"],
-            'ecutrho': expt_params['qe_eps_ecutrho'],
-            'nbnd': expt_params['qe_eps_nb_nscf'],
-            'nosym': True,
-            'noinv': True,
-        },
-        'ELECTRONS': {
-            'mixing_beta': 0.6,
-            'conv_thr': 1e-8,
-        },
-    }
-    
-    if expt_params['n_Na'] > 0:
-        pseudos['Na'] = 'Na.US.UPF'
-        # smearing is a must because system with Na becomes metallic
-        input_data['SYSTEM']['occupations'] = 'smearing'
-        input_data['SYSTEM']['smearing'] = 'mv'
-        input_data['SYSTEM']['degauss'] = 0.05
+    input_data['CONTROL']['calculation'] = 'nscf'
+    input_data['SYSTEM']['nbnd'] = expt_params['qe_eps_nb_nscf']
     
     write(f'{qe_eps_dir}pw_nscf.k{k_nscf}.in', atoms, input_data=input_data,
           pseudopotentials=pseudos, kpts=expt_params['qe_eps_k_nscf'], format='espresso-in')
@@ -165,9 +140,11 @@ def prepare_qe_eps(base_dir, expt_params, k):
         
     n_nodes = 1 if expt_params['n_Si'] <= 216 else 2
     
-    k_par = k ** 3
-    if k_par > 64:
-        k_par = 64
+    k_par = 1
+    if k > 1:
+        k_par = ((k // 2) * 2) ** 3
+        if k_par > 64:
+            k_par = 64
         
     # jobs file templates
     job_header = (f"""#!/bin/bash
@@ -231,15 +208,15 @@ if __name__ == '__main__':
     base_dir = './data/'
     sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, False, True, True, True, True, True]
-    kpts = [7, 5, 3, 1, 5, 3, 1, 1, 1]
+    kpts = [9, 7, 5, 3, 7, 5, 3, 1, 1]
     prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, NaType.BULKSi, 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
-    kpts = [5, 3, 1, 5, 3, 1, 1, 1]
+    kpts = [7, 5, 3, 7, 5, 3, 1, 1]
     prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, NaType.SUBSTITUTIONAL, 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
-    kpts = [5, 3, 1, 5, 3, 1, 1, 1]
+    kpts = [7, 5, 3, 7, 5, 3, 1, 1]
     prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, NaType.INTERSTITIAL_TETRAHEDRAL, 0)

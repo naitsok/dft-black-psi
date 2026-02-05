@@ -127,9 +127,11 @@ def prepare_qe_dos(base_dir, expt_params, k):
         
     n_nodes = 1 if expt_params['n_Si'] <= 216 else 2
     
-    k_par = k ** 3
-    if k_par > 64:
-        k_par = 64
+    k_par = 1
+    if k > 1:
+        k_par = ((k // 2) * 2) ** 3
+        if k_par > 64:
+            k_par = 64
         
     # jobs file templates
     job_header = (f"""#!/bin/bash

@@ -44,8 +44,6 @@ else:
     
     core_hole_indices = np.array(j_idx[i_idx == na_idx][unique_si_idx])
     core_hole_dist = np.array(dist.round(decimals=6)[i_idx == na_idx][unique_si_idx])
-    # also append the 0 Si atom as the most distant from Na defect for large supercells
-    core_hole_indices = np.append(core_hole_indices, 0)
     core_hole_dist = np.append(core_hole_dist, atoms.get_distance(0, na_idx).round(decimals=6))
 
 
