@@ -28,14 +28,14 @@ core_hole_indices = []
 core_hole_dist = []
 if expt_params['n_Na'] == 0:
     core_hole_indices.append(np.int64(0))
-    core_hole_dist.append(np.int64(0))
+    core_hole_dist.append(np.float32(0))
     # Calculate core hole for a Si atom closes to the supercell center
     # Get supercell center (Cartesian coordinates)
-    center = atoms.get_cell().sum(axis=0) / 2
+    # center = atoms.get_cell().sum(axis=0) / 2
     # Find atom closest to the center
-    distances = [np.linalg.norm(atom.position - center) for atom in atoms]
-    core_hole_indices = np.array(np.argmin(distances))
-    core_hole_dist = np.array(np.float64(0))
+    # distances = [np.linalg.norm(atom.position - center) for atom in atoms]
+    # core_hole_indices = np.array(np.argmin(distances))
+    # core_hole_dist = np.array(np.float64(0))
 else:
     # Find Na atom and get Si indices close to it
     na_idx = int(np.where(np.array(atoms.get_chemical_symbols()) == 'Na')[0][0])
@@ -52,7 +52,7 @@ for i, core_hole_idx in enumerate(core_hole_indices):
     core_hole_idx = int(core_hole_idx)
     core_hole_setup = { core_hole_idx: '2p-ch2'}
     
-    atoms = read(f'{base_dir}atoms.cif')
+    atoms = read(f'{base_dir}/qe-relax/{expt_params["qe_relax_prefix"]}_final.cif')
     calc_gs = GPAW(mode='fd',
                    h=0.1,
                    txt=None, # f'{base_dir}{base_name}_gs.txt',

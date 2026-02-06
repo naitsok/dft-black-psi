@@ -11,8 +11,8 @@ class NaType:
     SUBSTITUTIONAL = "sub."
     BULKSi = ""
 
-na_type = NaType.INTERSTITIAL_TETRAHEDRAL
-n_Si = 16
+na_type = NaType.SUBSTITUTIONAL
+n_Si = 7
 n_Na = 1
 charge = 0
 
