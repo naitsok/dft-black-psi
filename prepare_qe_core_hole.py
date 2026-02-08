@@ -56,7 +56,7 @@ def prepare_qe_core(base_dir, expt_params, k):
     # ground state calculation input file
     pseudos = { 'Si': 'Si.pbe-nc2.UPF' }
     if expt_params['n_Na'] > 0:
-        pseudos['Na'] = 'Na.US.UPF'
+        pseudos['Na'] = 'Na.pbe-nc2.UPF'
         
     input_data = {
         'CONTROL': {

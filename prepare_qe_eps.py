@@ -80,7 +80,7 @@ def prepare_qe_eps(base_dir, expt_params, k):
     }
     
     if expt_params['n_Na'] > 0:
-        pseudos['Na'] = 'Na.US.UPF'
+        pseudos['Na'] = 'Na.NC.UPF'
         # smearing is a must because system with Na becomes metallic
         input_data['SYSTEM']['occupations'] = 'smearing'
         input_data['SYSTEM']['smearing'] = 'mv'
