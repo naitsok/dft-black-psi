@@ -23,7 +23,7 @@ def prepare_qe_eps(base_dir, expt_params, k):
     # number of occupied bands
     expt_params['qe_eps_nb_scf'] = (expt_params['n_Si'] * 4 // 2 + expt_params['n_Na']) * 2
     expt_params['qe_eps_nb_nscf'] = expt_params['qe_eps_nb_scf'] * 2
-    k_nscf = k * 2 - 1
+    k_nscf = k * 2 - 1 # if expt_params['n_Si'] < 500 else 3
     expt_params['qe_eps_k_scf'] = [k, k, k]
     expt_params['qe_eps_k_nscf'] = [k_nscf, k_nscf, k_nscf]
     expt_params['qe_eps_ecut'] = 40
