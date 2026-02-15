@@ -6,10 +6,11 @@ TARGET_DIRS2=( "si128.na0.q0" "si128.na1.int.tetra.q0" "si127.na1.sub.q0" "si216
 FILE_TO_SBATCH="pw_scf.k*.sh"
 
 for dir in "${TARGET_DIRS1[@]}"; do
-    target_dir="/scratch/project_2016203/$dir/qe-dos"
+    target_dir="/scratch/project_2016203/$dir/qe-core"
     if [ -d "$target_dir" ]; then
-        target_path="$target_dir/$FILE_TO_SBATCH"
-        echo "Sbatching $target_path..."
+        cd $target_dir
+        # target_path="$target_dir/$FILE_TO_SBATCH"
+        # echo "Sbatching $target_path..."
         sbatch $target_path
     else
         echo "Directory $target_dir does not exist"
