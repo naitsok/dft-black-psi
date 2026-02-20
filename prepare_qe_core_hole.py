@@ -86,6 +86,7 @@ def prepare_qe_core(base_dir, expt_params, k):
         input_data['SYSTEM']['smearing'] = 'mv'
         input_data['SYSTEM']['degauss'] = 0.02
     
+    print(pseudos)
     write(f'{qe_core_dir}scf_ground.k{k}.in', atoms, input_data=input_data,
           pseudopotentials=pseudos, kpts=expt_params['qe_core_k_scf'], format='espresso-in')
     
@@ -99,12 +100,14 @@ def prepare_qe_core(base_dir, expt_params, k):
     
     with open(f'{qe_core_dir}scf_excited.k{k}.in', 'r') as f:
         excited_in = f.read().replace('Se', 'Si_core')
+        excited_in = excited_in.replace('78.971', '28.085')
         
     with open(f'{qe_core_dir}scf_excited.k{k}.in', 'w') as f:
         print(excited_in, file=f)
         
     with open(f'{base_dir}expt_params.pkl', 'wb') as f:
         pickle.dump(expt_params, f)
+        
         
     n_nodes = 1 if expt_params['n_Si'] <= 216 else 2
         
@@ -136,6 +139,10 @@ module load quantum-espresso/7.5\n
          print(job_header, file=f)
          print(f'srun pw.x -nk {k_par} -nb 1 -ntg 1 -i ./scf_ground.k{k}.in > ./scf_ground.k{k}.out', file=f)
          print(f'srun pw.x -nk {k_par} -nb 1 -ntg 1 -i ./scf_excited.k{k}.in > ./scf_excited.k{k}.out', file=f)
+         
+    # post processing for FNV correction
+    with open(f'{qe_core_dir}pp_ground.k{k}.in', 'w') as f:
+        pass
          
          
 def prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, na_type, charge):

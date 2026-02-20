@@ -11,7 +11,7 @@ for dir in "${TARGET_DIRS1[@]}"; do
         cd $target_dir
         # target_path="$target_dir/$FILE_TO_SBATCH"
         # echo "Sbatching $target_path..."
-        sbatch $target_path
+        sbatch $FILE_TO_SBATCH
     else
         echo "Directory $target_dir does not exist"
     fi
