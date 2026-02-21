@@ -12,13 +12,13 @@ from ase.build import bulk
 from ase.io import read, write
 
 
-class NaType:
+class LocType:
     INTERSTITIAL_TETRAHEDRAL = "int.tetra."
     SUBSTITUTIONAL = "sub."
     BULKSi = ""
 
 
-def prepare_qe_relax(base_dir, expt_params, k):
+def prepare_qe_relax(base_dir, expt_params, defect_atom, k):
     
     expt_params['qe_relax_k'] = [k, k, k]
     # these are suggested cutoffs for efficienty SPPP
@@ -66,8 +66,8 @@ def prepare_qe_relax(base_dir, expt_params, k):
         }
     }
     
-    if expt_params['n_Na'] > 0:
-        pseudos['Na'] = 'Na.US.UPF'
+    if expt_params[f'n_{defect_atom}'] > 0:
+        pseudos[defect_atom] = f'{defect_atom}.US.UPF'
         # smearing is a must because system with Na becomes metallic
         input_data['SYSTEM']['nosym'] = True
         input_data['SYSTEM']['occupations'] = 'smearing'
@@ -94,8 +94,8 @@ def prepare_qe_relax(base_dir, expt_params, k):
 #SBATCH --nodes={n_nodes}
 #SBATCH --ntasks-per-node=128
 #SBATCH --cpus-per-task=1
-#SBATCH --account=project_2016203""" 
-    """
+#SBATCH --account=project_2016203"""
+"""
 export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK}
     
 module purge
@@ -110,7 +110,7 @@ module load quantum-espresso/7.5\n
         pickle.dump(expt_params, f)
         
         
-def prepare_qe_relax_all(base_dir, sc_sizes, cubic_types, kpts, na_type, charge):
+def prepare_qe_relax_all(base_dir, sc_sizes, cubic_types, kpts, loc_type, defect_atom, charge):
     a0 = 5.431
     
     for sc_size, cubic, k in zip(sc_sizes, cubic_types, kpts):
@@ -118,17 +118,17 @@ def prepare_qe_relax_all(base_dir, sc_sizes, cubic_types, kpts, na_type, charge)
         atoms = atoms.repeat((sc_size, sc_size, sc_size))
         
         n_Si = atoms.get_chemical_symbols().count("Si")
-        n_Na = 0
-        if na_type == NaType.SUBSTITUTIONAL:
-            n_Si = n_Si - 1; n_Na = 1
-        if na_type == NaType.INTERSTITIAL_TETRAHEDRAL:
-            n_Na = 1
+        n_Def = 0
+        if loc_type == LocType.SUBSTITUTIONAL:
+            n_Si = n_Si - 1; n_Def = 1
+        if loc_type == LocType.INTERSTITIAL_TETRAHEDRAL:
+            n_Def = 1
         
-        expt_dir = f'{base_dir}si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+        expt_dir = f'{base_dir}si{n_Si}.{defect_atom.lower()}{n_Def}.{loc_type}q{charge}/'
         with open(f'{expt_dir}expt_params.pkl', 'rb') as f:
             expt_params = pickle.load(f)
             
-        prepare_qe_relax(expt_dir, expt_params, k)
+        prepare_qe_relax(expt_dir, expt_params, defect_atom, k)
         
     
 if __name__ == '__main__':
@@ -142,15 +142,15 @@ if __name__ == '__main__':
     sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, False, True, True, True, True, True]
     kpts = [6, 4, 2, 1, 4, 2, 1, 1, 1]
-    prepare_qe_relax_all(base_dir, sc_sizes, cubic_types, kpts, NaType.BULKSi, 0)
+    prepare_qe_relax_all(base_dir, sc_sizes, cubic_types, kpts, LocType.BULKSi, 'Na', 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [4, 2, 1, 4, 2, 1, 1, 1]
-    prepare_qe_relax_all(base_dir, sc_sizes, cubic_types, kpts, NaType.SUBSTITUTIONAL, 0)
+    prepare_qe_relax_all(base_dir, sc_sizes, cubic_types, kpts, LocType.SUBSTITUTIONAL, 'K', 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [4, 2, 1, 4, 2, 1, 1, 1]
-    prepare_qe_relax_all(base_dir, sc_sizes, cubic_types, kpts, NaType.INTERSTITIAL_TETRAHEDRAL, 0)
+    prepare_qe_relax_all(base_dir, sc_sizes, cubic_types, kpts, LocType.INTERSTITIAL_TETRAHEDRAL, 'K', 0)
     

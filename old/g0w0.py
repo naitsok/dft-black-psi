@@ -5,20 +5,20 @@ from ase.parallel import parprint, paropen
 
 from gpaw.response.g0w0 import G0W0
 
-class NaType:
+class LocType:
     INTERSTITIAL_TETRAHEDRAL = "na.int.tetra."
     SUBSTITUTIONAL = "na.sub."
     BULKSi = ""
 
 
-na_type = NaType.BULKSi
+loc_type = LocType.BULKSi
 charge = 0
 # k = 2 is enough gor supercells of size more than 3x3x3
 k = 2
 sc_size = 3
 nbands = 3000
-base_path = f"/scratch/project_2016203/si.bulk.cubic.{na_type}sc{sc_size}/"
-base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
+base_path = f"/scratch/project_2016203/si.bulk.cubic.{loc_type}sc{sc_size}/"
+base_path = f"./data/si.bulk.cubic.{loc_type}sc{sc_size}/"
 
 gw = G0W0(f'{base_path}lcao_relax_stage2_q{charge}_gamma.gpw', # Path to groundstate gpw file
           filename=f'{base_path}lcao_g0w0_q{charge}_b{nbands}.ppa',  # filename base for output files

@@ -16,7 +16,7 @@ from ase.neighborlist import neighbor_list
 from ase.parallel import parprint, paropen
 
 
-class NaType:
+class LocType:
     INTERSTITIAL_TETRAHEDRAL = "int.tetra."
     SUBSTITUTIONAL = "sub."
     BULKSi = ""
@@ -99,7 +99,7 @@ def prepare_qe_core(base_dir, expt_params, k):
           pseudopotentials=pseudos, kpts=expt_params['qe_core_k_scf'], format='espresso-in')
     
     with open(f'{qe_core_dir}scf_excited.k{k}.in', 'r') as f:
-        excited_in = f.read().replace('Se', 'Si_core')
+        excited_in = f.read().replace('Se', 'Sih')
         excited_in = excited_in.replace('78.971', '28.085')
         
     with open(f'{qe_core_dir}scf_excited.k{k}.in', 'w') as f:
@@ -142,10 +142,95 @@ module load quantum-espresso/7.5\n
          
     # post processing for FNV correction
     with open(f'{qe_core_dir}pp_ground.k{k}.in', 'w') as f:
-        pass
+        print("""&INPUTPP
+   prefix = 'si_ground',
+   outdir = './wfs/',
+   filplot = 'si_ground.dat',
+   plot_num = 11            ! 11 = Total electrostatic potential
+/
+&PLOT
+   nfile = 1,
+   filepp(1) = 'si_ground.dat',
+   weight(1) = 1.0,
+   iflag = 3,               ! 3 = 3D format
+   output_format = 6,       ! 6 = Gaussian cube format (.cube)
+   fileout = 'si_ground.cube'
+/""", file=f)
+        
+    with open(f'{qe_core_dir}pp_excited.k{k}.in', 'w') as f:
+        print("""&INPUTPP
+   prefix = 'si_excited',
+   outdir = './wfs/',
+   filplot = 'si_excited.dat',
+   plot_num = 11            ! 11 = Total electrostatic potential
+/
+&PLOT
+   nfile = 1,
+   filepp(1) = 'si_excited.dat',
+   weight(1) = 1.0,
+   iflag = 3,               ! 3 = 3D format
+   output_format = 6,       ! 6 = Gaussian cube format (.cube)
+   fileout = 'si_excited.cube'
+/""", file=f)
+        
+    with open(f'{qe_core_dir}ave_ground.k{k}.in', 'w') as f:
+        print("""1
+si_ground.dat   ! The filplot from step 2
+1.0             ! Scale factor
+3000            ! Number of points for interpolation
+3               ! The direction to average over (3 = z-axis)
+3.0             ! Macroscopic average window (usually the bond length or layer distance)""", file=f)
+        
+    with open(f'{qe_core_dir}ave_excited.k{k}.in', 'w') as f:
+        print("""1
+si_excited.dat   ! The filplot from step 2
+1.0             ! Scale factor
+3000            ! Number of points for interpolation
+3               ! The direction to average over (3 = z-axis)
+3.0             ! Macroscopic average window (usually the bond length or layer distance)""", file=f)
+        
+    with open(f'{qe_core_dir}fnv.k{k}.sh', 'w') as f:
+        print("""#!/bin/bash
+#SBATCH --account=<project>
+#SBATCH --partition=medium
+#SBATCH --time=10:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=128
+#SBATCH --cpus-per-task=1
+#SBATCH --account=project_2016203
+
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK}
+    
+module purge
+module load quantum-espresso/7.5\n
+""", file=f)
+        print(f"""
+srun pp.x -nk {k_par} -nb 1 -ntg 1 -i ./pp_ground.k{k}.in > ./pp_ground.k{k}.out
+srun pp.x -nk {k_par} -nb 1 -ntg 1 -i ./pp_excited.k{k}.in > ./pp_excited.k{k}.out
+""", file=f)
+        
+    with open(f'{qe_core_dir}fnv_ave.k{k}.sh', 'w') as f:
+        print("""#!/bin/bash
+#SBATCH --account=<project>
+#SBATCH --partition=medium
+#SBATCH --time=10:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=1
+#SBATCH --account=project_2016203
+
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK}
+    
+module purge
+module load quantum-espresso/7.5\n
+""", file=f)
+        print(f"""
+srun average.x -i ./ave_ground.k{k}.in > ./ave_ground.k{k}.out
+srun average.x -i ./ave_excited.k{k}.in > ./ave_excited.k{k}.out
+""", file=f)
          
          
-def prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, na_type, charge):
+def prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, loc_type, charge):
     a0 = 5.431
     
     for sc_size, cubic, k in zip(sc_sizes, cubic_types, kpts):
@@ -154,12 +239,12 @@ def prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, na_type, charge):
         
         n_Si = atoms.get_chemical_symbols().count("Si")
         n_Na = 0
-        if na_type == NaType.SUBSTITUTIONAL:
+        if loc_type == LocType.SUBSTITUTIONAL:
             n_Si = n_Si - 1; n_Na = 1
-        if na_type == NaType.INTERSTITIAL_TETRAHEDRAL:
+        if loc_type == LocType.INTERSTITIAL_TETRAHEDRAL:
             n_Na = 1
         
-        expt_dir = f'{base_dir}si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+        expt_dir = f'{base_dir}si{n_Si}.na{n_Na}.{loc_type}q{charge}/'
         with open(f'{expt_dir}expt_params.pkl', 'rb') as f:
             expt_params = pickle.load(f)
             
@@ -172,19 +257,18 @@ if __name__ == '__main__':
     k = 6
     # prepare_qe_core(base_dir, expt_params, k)
     
-    
     base_dir = './data/'
     sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4,] # 5]
     cubic_types = [False, False, False, False, True, True, True, True, True]
     kpts = [9, 7, 5, 3, 7, 5, 3, 1, 1]
-    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, NaType.BULKSi, 0)
+    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, LocType.BULKSi, 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4] #, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [7, 5, 3, 7, 5, 3, 1, 1]
-    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, NaType.SUBSTITUTIONAL, 0)
+    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, LocType.SUBSTITUTIONAL, 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4] #, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [7, 5, 3, 7, 5, 3, 1] #, 1]
-    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, NaType.INTERSTITIAL_TETRAHEDRAL, 0)
+    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, LocType.INTERSTITIAL_TETRAHEDRAL, 0)

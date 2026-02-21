@@ -14,7 +14,7 @@ from ase.io import read, write
 from pymatgen.io.espresso.outputs import PWxml
 
 
-class NaType:
+class LocType:
     INTERSTITIAL_TETRAHEDRAL = "int.tetra."
     SUBSTITUTIONAL = "sub."
     BULKSi = ""
@@ -229,7 +229,7 @@ K_POINTS {crystal_b}
         pickle.dump(expt_params, f)
         
         
-def prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, na_type, charge):
+def prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, loc_type, charge):
     a0 = 5.431
     
     for sc_size, cubic, k in zip(sc_sizes, cubic_types, kpts):
@@ -238,12 +238,12 @@ def prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, na_type, charge):
         
         n_Si = atoms.get_chemical_symbols().count("Si")
         n_Na = 0
-        if na_type == NaType.SUBSTITUTIONAL:
+        if loc_type == LocType.SUBSTITUTIONAL:
             n_Si = n_Si - 1; n_Na = 1
-        if na_type == NaType.INTERSTITIAL_TETRAHEDRAL:
+        if loc_type == LocType.INTERSTITIAL_TETRAHEDRAL:
             n_Na = 1
         
-        expt_dir = f'{base_dir}si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+        expt_dir = f'{base_dir}si{n_Si}.na{n_Na}.{loc_type}q{charge}/'
         with open(f'{expt_dir}expt_params.pkl', 'rb') as f:
             expt_params = pickle.load(f)
             
@@ -261,15 +261,15 @@ if __name__ == '__main__':
     sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, False, True, True, True, True, True]
     kpts = [9, 7, 5, 3, 7, 5, 3, 1, 1]
-    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, NaType.BULKSi, 0)
+    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, LocType.BULKSi, 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [7, 5, 3, 7, 5, 3, 1, 1]
-    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, NaType.SUBSTITUTIONAL, 0)
+    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, LocType.SUBSTITUTIONAL, 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [7, 5, 3, 7, 5, 3, 1, 1]
-    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, NaType.INTERSTITIAL_TETRAHEDRAL, 0)
+    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, LocType.INTERSTITIAL_TETRAHEDRAL, 0)
     

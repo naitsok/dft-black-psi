@@ -17,7 +17,7 @@ from ase.io import read, write
 from pymatgen.io.espresso.outputs import PWxml
 
 
-class NaType:
+class LocType:
     INTERSTITIAL_TETRAHEDRAL = "int.tetra."
     SUBSTITUTIONAL = "sub."
     BULKSi = ""
@@ -61,19 +61,19 @@ cell_dirs = [
 ]
 
 pot_en_scf = []
-for na_type_dirs in cell_dirs:
-    na_types_scf = []
-    for cell_dir in na_type_dirs:
+for loc_type_dirs in cell_dirs:
+    loc_types_scf = []
+    for cell_dir in loc_type_dirs:
         if os.path.exists(f'{base_dir}/{cell_dir}/qe-dos/dos.dat'):
             with open(f'{base_dir}/{cell_dir}/expt_params.pkl', 'rb') as f:
                 expt_params = pickle.load(f)
             
             atoms = read(f'{base_dir}/{cell_dir}/qe-dos/pw_scf.k{expt_params["qe_dos_k_scf"][0]}.out', format='espresso-out')
             
-            na_types_scf.append(atoms.get_potential_energy())
+            loc_types_scf.append(atoms.get_potential_energy())
     
-    if len(na_types_scf) == 3:
-        pot_en_scf.append(na_types_scf)
+    if len(loc_types_scf) == 3:
+        pot_en_scf.append(loc_types_scf)
 
 pot_en_scf = np.array(pot_en_scf).T
 print(pot_en_scf / 13.605703976)

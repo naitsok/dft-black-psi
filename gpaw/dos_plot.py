@@ -43,9 +43,9 @@ cell_dirs = [
     'si511.na1.sub.q0',],
 ]
 dos_cells = []
-for na_type_dirs in cell_dirs:
-    na_types = []
-    for cell_dir in na_type_dirs:
+for loc_type_dirs in cell_dirs:
+    loc_types = []
+    for cell_dir in loc_type_dirs:
         if os.path.exists(f'{base_dir}/{cell_dir}/qe-dos/dos.dat'):
             with open(f'{base_dir}/{cell_dir}/expt_params.pkl', 'rb') as f:
                 expt_params = pickle.load(f)
@@ -56,8 +56,8 @@ for na_type_dirs in cell_dirs:
             
             dos_data[:, 0] = dos_data[:, 0] - fermi
             dos_data[:, 1] = dos_data[:, 1] / (expt_params['n_Si'] + expt_params['n_Na'])
-            na_types.append(dos_data)
-    dos_cells.append(na_types)
+            loc_types.append(dos_data)
+    dos_cells.append(loc_types)
     
 print(len(dos_cells), len(dos_cells[6]))
 

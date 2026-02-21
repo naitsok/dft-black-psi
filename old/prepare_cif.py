@@ -6,18 +6,18 @@ from ase.build import bulk
 from ase.visualize import view
 
 
-class NaType:
+class LocType:
     INTERSTITIAL_TETRAHEDRAL = "int.tetra."
     SUBSTITUTIONAL = "sub."
     BULKSi = ""
 
 
-na_type = NaType.INTERSTITIAL_TETRAHEDRAL
+loc_type = LocType.INTERSTITIAL_TETRAHEDRAL
 a0 = 5.431
 sc_size = 3
 
 
-base_path = f"./data/si.bulk.cubic.{na_type}sc{sc_size}/"
+base_path = f"./data/si.bulk.cubic.{loc_type}sc{sc_size}/"
 
 if not os.path.exists(base_path):
     os.mkdir(base_path)
@@ -28,7 +28,7 @@ print("Number of Si atoms in supercell:", len(atoms))
 print("Si supercell size: ", atoms.get_cell())
 view(atoms)
 
-if na_type == NaType.SUBSTITUTIONAL:
+if loc_type == LocType.SUBSTITUTIONAL:
     # Get supercell center (Cartesian coordinates)
     center = atoms.get_cell().sum(axis=0) / 2
     # Find atom closest to the center
@@ -40,7 +40,7 @@ if na_type == NaType.SUBSTITUTIONAL:
     atoms[central_index].symbol = 'Na'
     print(atoms[central_index])
     
-if na_type == NaType.INTERSTITIAL_TETRAHEDRAL:
+if loc_type == LocType.INTERSTITIAL_TETRAHEDRAL:
     # Tetrahedral interstitial Na at the center of the supercell
     # Tetrahedral site fractional coordinates in diamond cubic: (1/2, 1/2, 1/2)
     frac_pos = np.array([0.5, 0.5, 0.5])

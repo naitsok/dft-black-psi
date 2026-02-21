@@ -6,19 +6,19 @@ from ase.parallel import parprint, paropen, world
 
 from gpaw import Mixer
 
-class NaType:
+class LocType:
     INTERSTITIAL_TETRAHEDRAL = "int.tetra."
     SUBSTITUTIONAL = "sub."
     BULKSi = ""
 
-na_type = NaType.SUBSTITUTIONAL
-n_Si = 7
-n_Na = 1
+loc_type = LocType.BULKSi
+n_Si = 2
+n_Na = 0
 charge = 0
 
 def get_current_setup():
-    base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
-    base_dir_local = f'./data/si{n_Si}.na{n_Na}.{na_type}q{charge}/'
+    base_dir = f'/scratch/project_2016203/si{n_Si}.na{n_Na}.{loc_type}q{charge}/'
+    base_dir_local = f'./data/si{n_Si}.na{n_Na}.{loc_type}q{charge}/'
     
     if os.path.exists(f'{base_dir}expt_params.pkl'):
         with paropen(f'{base_dir}expt_params.pkl', 'rb') as f:
