@@ -20,9 +20,9 @@ class LocType:
     BULKSi = ""
 
 
-def prepare_qe_dos(base_dir, expt_params, k):
+def prepare_qe_dos(base_dir, expt_params, defect_atom, k):
     # number of occupied bands
-    expt_params['qe_dos_nb_scf'] = (expt_params['n_Si'] * 4 // 2 + expt_params['n_Na']) * 2
+    expt_params['qe_dos_nb_scf'] = (expt_params['n_Si'] * 4 // 2 + expt_params[f'n_{defect_atom}']) * 2
     expt_params['qe_dos_nb_nscf'] = expt_params['qe_dos_nb_scf'] # same in examples
     k_nscf = k * 2 - 1
     # if expt_params['n_Si'] > 216:
@@ -31,8 +31,14 @@ def prepare_qe_dos(base_dir, expt_params, k):
     expt_params['qe_dos_k_nscf'] = [k_nscf, k_nscf, k_nscf]
     # In SPPP precision cutoffs are 100 and 800 for Na and 30 and 240 for Si
     # In SPPP efficiency cutoffs are 40 and 320 for Na and 30 and 240 for Si
-    expt_params['qe_dos_ecut'] = 40
-    expt_params['qe_dos_ecutrho'] = 320
+    # In SPPP efficiency cutodds are 60 and 480 for K and 30 and 240 for Si
+    if defect_atom == 'Na':
+        expt_params['qe_dos_ecut'] = 40
+        expt_params['qe_dos_ecutrho'] = 320
+    if defect_atom == 'K':
+        expt_params['qe_dos_ecut'] = 60
+        expt_params['qe_dos_ecutrho'] = 480
+        
     prefix = f'dos_k{k}_kn{k_nscf}'
     
     if 'qe_relax_prefix' in expt_params and \

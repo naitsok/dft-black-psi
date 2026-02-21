@@ -8,8 +8,8 @@ TARGET_DIRS4=("si128.k1.int.tetra.q0" "si127.k1.sub.q0" "si216.k1.int.tetra.q0" 
 
 FILE_TO_SBATCH="relax.k*.sh"
 
-for dir in "${TARGET_DIRS1[@]}"; do
-    target_dir="/scratch/project_2016203/$dir/qe-core"
+for dir in "${TARGET_DIRS3[@]}"; do
+    target_dir="/scratch/project_2016203/$dir/qe-relax"
     if [ -d "$target_dir" ]; then
         cd $target_dir
         # target_path="$target_dir/$FILE_TO_SBATCH"

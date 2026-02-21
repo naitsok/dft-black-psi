@@ -22,8 +22,13 @@ def prepare_qe_relax(base_dir, expt_params, defect_atom, k):
     
     expt_params['qe_relax_k'] = [k, k, k]
     # these are suggested cutoffs for efficienty SPPP
-    expt_params['qe_relax_ecut'] = 40
-    expt_params['qe_relax_ecutrho'] = 320
+    if defect_atom == 'Na':
+        expt_params['qe_relax_ecut'] = 40
+        expt_params['qe_relax_ecutrho'] = 320
+    if defect_atom == 'K':
+        expt_params['qe_relax_ecut'] = 60
+        expt_params['qe_relax_ecutrho'] = 480
+    
     expt_params['qe_relax_prefix'] = f'relax_k{k}'
     
     # for now does not handle charged defects
