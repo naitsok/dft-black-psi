@@ -18,16 +18,19 @@ class LocType:
     BULKSi = ""
 
 
-def prepare_qe_eps(base_dir, expt_params, k):
+def prepare_qe_eps(base_dir, expt_params, defect_atom, k):
 
     # number of occupied bands
-    expt_params['qe_eps_nb_scf'] = (expt_params['n_Si'] * 4 // 2 + expt_params['n_Na']) * 2
+    expt_params['qe_eps_nb_scf'] = (expt_params['n_Si'] * 4 // 2 + expt_params[f'n_{defect_atom}']) * 2
     expt_params['qe_eps_nb_nscf'] = expt_params['qe_eps_nb_scf'] * 2
     k_nscf = k * 2 - 1 # if expt_params['n_Si'] < 500 else 3
     expt_params['qe_eps_k_scf'] = [k, k, k]
     expt_params['qe_eps_k_nscf'] = [k_nscf, k_nscf, k_nscf]
-    expt_params['qe_eps_ecut'] = 40
-    # default ecutwho = 4 * ecut, this is good value for norm-concerving PP
+    if defect_atom == 'K':
+        expt_params['qe_eps_ecut'] = 60
+    if defect_atom == 'Na':
+        expt_params['qe_eps_ecut'] = 40
+    # default ecutrho = 4 * ecut, this is good value for norm-concerving PP
     # according to pw.x docs
     expt_params['qe_eps_ecutrho'] = 4 * expt_params['qe_eps_ecut']
     prefix = f'eps_k{k}_kn{k_nscf}'
@@ -53,8 +56,8 @@ def prepare_qe_eps(base_dir, expt_params, k):
         os.mkdir(qe_eps_dir)
     
     pseudos = { 'Si': 'Si.NC.UPF' }
-    if expt_params['n_Na'] > 0:
-        pseudos['Na'] = 'Na.NC.UPF'
+    if expt_params[f'n_{defect_atom}'] > 0:
+        pseudos[defect_atom] = f'{defect_atom}.NC.UPF'
     
     # Self-consistent calculation
     input_data = {
@@ -79,8 +82,8 @@ def prepare_qe_eps(base_dir, expt_params, k):
         },
     }
     
-    if expt_params['n_Na'] > 0:
-        pseudos['Na'] = 'Na.NC.UPF'
+    if expt_params[f'n_{defect_atom}'] > 0:
+        pseudos[defect_atom] = f'{defect_atom}.NC.UPF'
         # smearing is a must because system with Na becomes metallic
         input_data['SYSTEM']['occupations'] = 'smearing'
         input_data['SYSTEM']['smearing'] = 'mv'
@@ -143,8 +146,8 @@ def prepare_qe_eps(base_dir, expt_params, k):
     k_par = 1
     if k > 1:
         k_par = ((k // 2) * 2) ** 3
-        if k_par > 64:
-            k_par = 64
+        if k_par > 32:
+            k_par = 32
         
     # jobs file templates
     job_header = (f"""#!/bin/bash
@@ -178,7 +181,7 @@ module load quantum-espresso/7.5\n
         print(f'srun epsilon.x -nk {k_par} -nb 1 -i ./jdos.k{k}.kn{k_nscf}.in > ./jdos.k{k}.kn{k_nscf}.out', file=f)
         
 
-def prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, loc_type, charge):
+def prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, loc_type, defect_atom, charge):
     a0 = 5.431
     
     for sc_size, cubic, k in zip(sc_sizes, cubic_types, kpts):
@@ -186,17 +189,17 @@ def prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, loc_type, charge):
         atoms = atoms.repeat((sc_size, sc_size, sc_size))
         
         n_Si = atoms.get_chemical_symbols().count("Si")
-        n_Na = 0
+        n_Def = 0
         if loc_type == LocType.SUBSTITUTIONAL:
-            n_Si = n_Si - 1; n_Na = 1
+            n_Si = n_Si - 1; n_Def = 1
         if loc_type == LocType.INTERSTITIAL_TETRAHEDRAL:
-            n_Na = 1
+            n_Def = 1
         
-        expt_dir = f'{base_dir}si{n_Si}.na{n_Na}.{loc_type}q{charge}/'
+        expt_dir = f'{base_dir}si{n_Si}.{defect_atom.lower()}{n_Def}.{loc_type}q{charge}/'
         with open(f'{expt_dir}expt_params.pkl', 'rb') as f:
             expt_params = pickle.load(f)
             
-        prepare_qe_eps(expt_dir, expt_params, k)
+        prepare_qe_eps(expt_dir, expt_params, defect_atom, k)
     
     
 if __name__ == '__main__':
@@ -209,14 +212,16 @@ if __name__ == '__main__':
     sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, False, True, True, True, True, True]
     kpts = [9, 7, 5, 3, 7, 5, 3, 1, 1]
-    prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, LocType.BULKSi, 0)
+    prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, LocType.BULKSi, 'Na', 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [7, 5, 3, 7, 5, 3, 1, 1]
-    prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, LocType.SUBSTITUTIONAL, 0)
+    prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, LocType.SUBSTITUTIONAL, 'Na', 0)
+    prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, LocType.SUBSTITUTIONAL, 'K', 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [7, 5, 3, 7, 5, 3, 1, 1]
-    prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, LocType.INTERSTITIAL_TETRAHEDRAL, 0)
+    prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, LocType.INTERSTITIAL_TETRAHEDRAL, 'Na', 0)
+    prepare_qe_eps_all(base_dir, sc_sizes, cubic_types, kpts, LocType.INTERSTITIAL_TETRAHEDRAL, 'K', 0)

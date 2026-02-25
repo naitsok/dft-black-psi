@@ -22,32 +22,36 @@ class LocType:
     BULKSi = ""
     
 
-def prepare_qe_core(base_dir, expt_params, k):
+def prepare_qe_core(base_dir, expt_params, defect_atom, k):
     atoms = read(f'{base_dir}/qe-relax/{expt_params["qe_relax_prefix"]}_final.cif')
     atoms_ch = read(f'{base_dir}/qe-relax/{expt_params["qe_relax_prefix"]}_final.cif')
     # Getting atom indices to calculate core hole energy for
     core_hole_indices = []
     core_hole_dist = []
-    if expt_params['n_Na'] == 0:
+    if expt_params[f'n_{defect_atom}'] == 0:
         atoms_ch[0].symbol = 'Se'
     else:
         # Find Na atom and get Si indices close to it
-        na_idx = int(np.where(np.array(atoms.get_chemical_symbols()) == 'Na')[0][0])
+        def_idx = int(np.where(np.array(atoms.get_chemical_symbols()) == defect_atom)[0][0])
         i_idx, j_idx, dist = neighbor_list('ijd', atoms, cutoff=4.0)
-        unique_si_dist, unique_si_idx = np.unique(dist.round(decimals=6)[i_idx == na_idx], return_index=True)
+        unique_si_dist, unique_si_idx = np.unique(dist.round(decimals=6)[i_idx == def_idx], return_index=True)
         
-        core_hole_indices = np.array(j_idx[i_idx == na_idx][unique_si_idx])
-        core_hole_dist = np.array(dist.round(decimals=6)[i_idx == na_idx][unique_si_idx])
-        core_hole_dist = np.append(core_hole_dist, atoms.get_distance(0, na_idx).round(decimals=6))
+        core_hole_indices = np.array(j_idx[i_idx == def_idx][unique_si_idx])
+        core_hole_dist = np.array(dist.round(decimals=6)[i_idx == def_idx][unique_si_idx])
+        core_hole_dist = np.append(core_hole_dist, atoms.get_distance(0, def_idx).round(decimals=6))
         
-        print('Distance to Na atom: ', core_hole_dist[0])
+        print('Distance to defect atom: ', core_hole_dist[0])
         atoms_ch[core_hole_indices[0]].symbol = 'Se'
         
-    expt_params['qe_core_nb_scf'] = (expt_params['n_Si'] * 4 // 2 + expt_params['n_Na']) * 2
+    expt_params['qe_core_nb_scf'] = (expt_params['n_Si'] * 4 // 2 + expt_params[f'n_{defect_atom}']) * 2
     expt_params['qe_core_k_scf'] = [k, k, k]
     
-    expt_params['qe_core_ecut'] = 40
-    expt_params['qe_core_ecutrho'] = 320
+    if defect_atom == 'Na':
+        expt_params['qe_core_ecut'] = 40
+        expt_params['qe_core_ecutrho'] = 320
+    if defect_atom == 'K':
+        expt_params['qe_core_ecut'] = 60
+        expt_params['qe_core_ecutrho'] = 480
     
     qe_core_dir = f'{base_dir}qe-core/'
     if not os.path.exists(qe_core_dir):
@@ -55,8 +59,8 @@ def prepare_qe_core(base_dir, expt_params, k):
         
     # ground state calculation input file
     pseudos = { 'Si': 'Si.pbe-nc2.UPF' }
-    if expt_params['n_Na'] > 0:
-        pseudos['Na'] = 'Na.pbe-nc2.UPF'
+    if expt_params[f'n_{defect_atom}'] > 0:
+        pseudos[defect_atom] = f'{defect_atom}.pbe-nc2.UPF'
         
     input_data = {
         'CONTROL': {
@@ -79,8 +83,8 @@ def prepare_qe_core(base_dir, expt_params, k):
         },
     }
     
-    if expt_params['n_Na'] > 0:
-        pseudos['Na'] = 'Na.pbe-nc2.UPF'
+    if expt_params[f'n_{defect_atom}'] > 0:
+        pseudos[defect_atom] = f'{defect_atom}.pbe-nc2.UPF'
         # smearing is a must because system with Na becomes metallic
         input_data['SYSTEM']['occupations'] = 'smearing'
         input_data['SYSTEM']['smearing'] = 'mv'
@@ -114,8 +118,8 @@ def prepare_qe_core(base_dir, expt_params, k):
     k_par = 1
     if k > 1:
         k_par = ((k // 2) * 2) ** 3
-        if k_par > 64:
-            k_par = 64
+        if k_par > 32:
+            k_par = 32
         
     # jobs file templates
     job_header = (f"""#!/bin/bash
@@ -230,7 +234,7 @@ srun average.x -i ./ave_excited.k{k}.in > ./ave_excited.k{k}.out
 """, file=f)
          
          
-def prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, loc_type, charge):
+def prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, loc_type, defect_atom, charge):
     a0 = 5.431
     
     for sc_size, cubic, k in zip(sc_sizes, cubic_types, kpts):
@@ -238,17 +242,17 @@ def prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, loc_type, charge)
         atoms = atoms.repeat((sc_size, sc_size, sc_size))
         
         n_Si = atoms.get_chemical_symbols().count("Si")
-        n_Na = 0
+        n_Def = 0
         if loc_type == LocType.SUBSTITUTIONAL:
-            n_Si = n_Si - 1; n_Na = 1
+            n_Si = n_Si - 1; n_Def = 1
         if loc_type == LocType.INTERSTITIAL_TETRAHEDRAL:
-            n_Na = 1
+            n_Def = 1
         
-        expt_dir = f'{base_dir}si{n_Si}.na{n_Na}.{loc_type}q{charge}/'
+        expt_dir = f'{base_dir}si{n_Si}.{defect_atom.lower()}{n_Def}.{loc_type}q{charge}/'
         with open(f'{expt_dir}expt_params.pkl', 'rb') as f:
             expt_params = pickle.load(f)
             
-        prepare_qe_core(expt_dir, expt_params, k)
+        prepare_qe_core(expt_dir, expt_params, defect_atom, k)
     
 
 if __name__ == '__main__':
@@ -261,14 +265,16 @@ if __name__ == '__main__':
     sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4,] # 5]
     cubic_types = [False, False, False, False, True, True, True, True, True]
     kpts = [9, 7, 5, 3, 7, 5, 3, 1, 1]
-    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, LocType.BULKSi, 0)
+    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, LocType.BULKSi, 'Na', 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4] #, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [7, 5, 3, 7, 5, 3, 1, 1]
-    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, LocType.SUBSTITUTIONAL, 0)
+    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, LocType.SUBSTITUTIONAL, 'Na', 0)
+    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, LocType.SUBSTITUTIONAL, 'K', 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4] #, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [7, 5, 3, 7, 5, 3, 1] #, 1]
-    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, LocType.INTERSTITIAL_TETRAHEDRAL, 0)
+    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, LocType.INTERSTITIAL_TETRAHEDRAL, 'Na', 0)
+    prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, LocType.INTERSTITIAL_TETRAHEDRAL, 'K', 0)

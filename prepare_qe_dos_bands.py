@@ -63,8 +63,8 @@ def prepare_qe_dos(base_dir, expt_params, defect_atom, k):
         os.mkdir(qe_dos_dir)
         
     pseudos = { 'Si': 'Si.US.UPF' }
-    if expt_params['n_Na'] > 0:
-        pseudos['Na'] = 'Na.US.UPF'
+    if expt_params[f'n_{defect_atom}'] > 0:
+        pseudos[defect_atom] = f'{defect_atom}.US.UPF'
         
     # Self-consistent calculation
     input_data = {
@@ -88,8 +88,8 @@ def prepare_qe_dos(base_dir, expt_params, defect_atom, k):
         },
     }
     
-    if expt_params['n_Na'] > 0:
-        pseudos['Na'] = 'Na.US.UPF'
+    if expt_params[f'n_{defect_atom}'] > 0:
+        pseudos[defect_atom] = f'{defect_atom}.US.UPF'
         # smearing is a must because system with Na becomes metallic
         input_data['SYSTEM']['nosym'] = True
         input_data['SYSTEM']['occupations'] = 'smearing'
@@ -103,7 +103,7 @@ def prepare_qe_dos(base_dir, expt_params, defect_atom, k):
     input_data['CONTROL']['calculation'] = 'nscf'
     input_data['SYSTEM']['nosym'] = True
     input_data['SYSTEM']['nbnd'] = expt_params['qe_dos_nb_nscf']
-    if expt_params['n_Na'] == 0:
+    if expt_params[f'n_{defect_atom}'] == 0:
         input_data['SYSTEM']['occupations'] = 'tetrahedra'
     
     write(f'{qe_dos_dir}pw_nscf.k{k_nscf}.in', atoms, input_data=input_data,
@@ -136,8 +136,8 @@ def prepare_qe_dos(base_dir, expt_params, defect_atom, k):
     k_par = 1
     if k > 1:
         k_par = ((k // 2) * 2) ** 3
-        if k_par > 64:
-            k_par = 64
+        if k_par > 32:
+            k_par = 32
         
     # jobs file templates
     job_header = (f"""#!/bin/bash
@@ -172,9 +172,9 @@ module load quantum-espresso/7.5\n
         print(f'srun sumpdos.x *\\(Si\\)* > ./sum_pdos.k{k}.kn{k_nscf}_si.dat', file=f)
         print(f'srun sumpdos.x *\\(Si\\)*\\(s\\) > ./pdos.k{k}.kn{k_nscf}_si_s.dat', file=f)
         print(f'srun sumpdos.x *\\(Si\\)*\\(p\\) > ./pdos.k{k}.kn{k_nscf}_si_p.dat', file=f)
-        if expt_params['n_Na'] > 0:
-            print(f'srun sumpdos.x *\\(Na\\)* > ./sum_pdos.k{k}.kn{k_nscf}_na.dat', file=f)
-            print(f'srun sumpdos.x *\\(Na\\)*\\(s\\) > ./pdos.k{k}.kn{k_nscf}_na_s.dat', file=f)
+        if expt_params[f'n_{defect_atom}'] > 0:
+            print(f'srun sumpdos.x *\\({defect_atom}\\)* > ./sum_pdos.k{k}.kn{k_nscf}_{defect_atom.lower()}.dat', file=f)
+            print(f'srun sumpdos.x *\\({defect_atom}\\)*\\(s\\) > ./pdos.k{k}.kn{k_nscf}_{defect_atom.lower()}_s.dat', file=f)
             
     # bands calculation G - X
     input_data_bands = {
@@ -235,7 +235,7 @@ K_POINTS {crystal_b}
         pickle.dump(expt_params, f)
         
         
-def prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, loc_type, charge):
+def prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, loc_type, defect_atom, charge):
     a0 = 5.431
     
     for sc_size, cubic, k in zip(sc_sizes, cubic_types, kpts):
@@ -243,17 +243,17 @@ def prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, loc_type, charge):
         atoms = atoms.repeat((sc_size, sc_size, sc_size))
         
         n_Si = atoms.get_chemical_symbols().count("Si")
-        n_Na = 0
+        n_Def = 0
         if loc_type == LocType.SUBSTITUTIONAL:
-            n_Si = n_Si - 1; n_Na = 1
+            n_Si = n_Si - 1; n_Def = 1
         if loc_type == LocType.INTERSTITIAL_TETRAHEDRAL:
-            n_Na = 1
+            n_Def = 1
         
-        expt_dir = f'{base_dir}si{n_Si}.na{n_Na}.{loc_type}q{charge}/'
+        expt_dir = f'{base_dir}si{n_Si}.{defect_atom.lower()}{n_Def}.{loc_type}q{charge}/'
         with open(f'{expt_dir}expt_params.pkl', 'rb') as f:
             expt_params = pickle.load(f)
             
-        prepare_qe_dos(expt_dir, expt_params, k)
+        prepare_qe_dos(expt_dir, expt_params, defect_atom, k)
     
     
 if __name__ == '__main__':
@@ -267,15 +267,17 @@ if __name__ == '__main__':
     sc_sizes = [1, 2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, False, True, True, True, True, True]
     kpts = [9, 7, 5, 3, 7, 5, 3, 1, 1]
-    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, LocType.BULKSi, 0)
+    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, LocType.BULKSi, 'Na', 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [7, 5, 3, 7, 5, 3, 1, 1]
-    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, LocType.SUBSTITUTIONAL, 0)
+    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, LocType.SUBSTITUTIONAL, 'Na', 0)
+    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, LocType.SUBSTITUTIONAL, 'K', 0)
     
     sc_sizes = [2, 3, 4, 1, 2, 3, 4, 5]
     cubic_types = [False, False, False, True, True, True, True, True]
     kpts = [7, 5, 3, 7, 5, 3, 1, 1]
-    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, LocType.INTERSTITIAL_TETRAHEDRAL, 0)
+    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, LocType.INTERSTITIAL_TETRAHEDRAL, 'Na', 0)
+    prepare_qe_dos_all(base_dir, sc_sizes, cubic_types, kpts, LocType.INTERSTITIAL_TETRAHEDRAL, 'K', 0)
     
