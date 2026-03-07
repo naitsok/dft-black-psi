@@ -53,7 +53,7 @@ def prepare_qe_core(base_dir, expt_params, defect_atom, k):
         expt_params['qe_core_ecut'] = 60
         expt_params['qe_core_ecutrho'] = 480
     
-    qe_core_dir = f'{base_dir}qe-core/'
+    qe_core_dir = f'{base_dir}/qe-core/'
     if not os.path.exists(qe_core_dir):
         os.mkdir(qe_core_dir)
         
@@ -94,6 +94,12 @@ def prepare_qe_core(base_dir, expt_params, defect_atom, k):
     write(f'{qe_core_dir}scf_ground.k{k}.in', atoms, input_data=input_data,
           pseudopotentials=pseudos, kpts=expt_params['qe_core_k_scf'], format='espresso-in')
     
+    # ground state with valence hole
+    input_data['CONTROL']['prefix'] = 'si_ground_vh'
+    input_data['SYSTEM']['tot_charge'] = 1
+    write(f'{qe_core_dir}scf_ground_vh.k{k}.in', atoms, input_data=input_data,
+          pseudopotentials=pseudos, kpts=expt_params['qe_core_k_scf'], format='espresso-in')
+    
     # excited state calculation input file
     pseudos['Se'] = 'Si.pbe-nc2-2p-hole.UPF'
     input_data['CONTROL']['prefix'] = 'si_excited'
@@ -109,7 +115,7 @@ def prepare_qe_core(base_dir, expt_params, defect_atom, k):
     with open(f'{qe_core_dir}scf_excited.k{k}.in', 'w') as f:
         print(excited_in, file=f)
         
-    with open(f'{base_dir}expt_params.pkl', 'wb') as f:
+    with open(f'{base_dir}/expt_params.pkl', 'wb') as f:
         pickle.dump(expt_params, f)
         
         
@@ -144,6 +150,13 @@ module load quantum-espresso/7.5\n
          print(f'srun pw.x -nk {k_par} -nb 1 -ntg 1 -i ./scf_ground.k{k}.in > ./scf_ground.k{k}.out', file=f)
          print(f'srun pw.x -nk {k_par} -nb 1 -ntg 1 -i ./scf_excited.k{k}.in > ./scf_excited.k{k}.out', file=f)
          
+    # ground state and post-processing for velance hole
+    with open(f'{qe_core_dir}pw_pp_vh.k{k}.sh', 'w') as f:
+         print(job_header, file=f)
+         print(f'srun pw.x -nk {k_par} -nb 1 -ntg 1 -i ./scf_ground_vh.k{k}.in > ./scf_ground_vh.k{k}.out', file=f)
+         print(f'srun pp.x -nk {k_par} -nb 1 -ntg 1 -i ./pp_ground_vh.k{k}.in > ./pp_ground_vh.k{k}.out', file=f)
+         
+         
     # post processing for FNV correction
     with open(f'{qe_core_dir}pp_ground.k{k}.in', 'w') as f:
         print("""&INPUTPP
@@ -159,6 +172,22 @@ module load quantum-espresso/7.5\n
    iflag = 3,               ! 3 = 3D format
    output_format = 6,       ! 6 = Gaussian cube format (.cube)
    fileout = 'si_ground.cube'
+/""", file=f)
+        
+    with open(f'{qe_core_dir}pp_ground_vh.k{k}.in', 'w') as f:
+        print("""&INPUTPP
+   prefix = 'si_ground_vh',
+   outdir = './wfs/',
+   filplot = 'si_ground_vh.dat',
+   plot_num = 11            ! 11 = Total electrostatic potential
+/
+&PLOT
+   nfile = 1,
+   filepp(1) = 'si_ground_vh.dat',
+   weight(1) = 1.0,
+   iflag = 3,               ! 3 = 3D format
+   output_format = 6,       ! 6 = Gaussian cube format (.cube)
+   fileout = 'si_ground_vh.cube'
 /""", file=f)
         
     with open(f'{qe_core_dir}pp_excited.k{k}.in', 'w') as f:
@@ -248,8 +277,8 @@ def prepare_qe_core_all(base_dir, sc_sizes, cubic_types, kpts, loc_type, defect_
         if loc_type == LocType.INTERSTITIAL_TETRAHEDRAL:
             n_Def = 1
         
-        expt_dir = f'{base_dir}si{n_Si}.{defect_atom.lower()}{n_Def}.{loc_type}q{charge}/'
-        with open(f'{expt_dir}expt_params.pkl', 'rb') as f:
+        expt_dir = f'{base_dir}si{n_Si}.{defect_atom.lower()}{n_Def}.{loc_type}q{charge}'
+        with open(f'{expt_dir}/expt_params.pkl', 'rb') as f:
             expt_params = pickle.load(f)
             
         prepare_qe_core(expt_dir, expt_params, defect_atom, k)
