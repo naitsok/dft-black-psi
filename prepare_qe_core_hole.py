@@ -97,6 +97,10 @@ def prepare_qe_core(base_dir, expt_params, defect_atom, k):
     # ground state with valence hole
     input_data['CONTROL']['prefix'] = 'si_ground_vh'
     input_data['SYSTEM']['tot_charge'] = 1
+    # smearing is needed for valence hole
+    input_data['SYSTEM']['occupations'] = 'smearing'
+    input_data['SYSTEM']['smearing'] = 'mv'
+    input_data['SYSTEM']['degauss'] = 0.02
     write(f'{qe_core_dir}scf_ground_vh.k{k}.in', atoms, input_data=input_data,
           pseudopotentials=pseudos, kpts=expt_params['qe_core_k_scf'], format='espresso-in')
     
