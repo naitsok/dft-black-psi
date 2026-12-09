@@ -25,8 +25,8 @@ def prepare_qe_dos(base_dir, expt_params, defect_atom, k):
     expt_params['qe_dos_nb_scf'] = (expt_params['n_Si'] * 4 // 2 + expt_params[f'n_{defect_atom}']) * 2
     expt_params['qe_dos_nb_nscf'] = expt_params['qe_dos_nb_scf'] # same in examples
     k_nscf = k * 2 - 1
-    # if expt_params['n_Si'] > 216:
-    #     k_nscf = 1
+    if expt_params['n_Si'] > 216:
+        k_nscf = 3
     expt_params['qe_dos_k_scf'] = [k, k, k]
     expt_params['qe_dos_k_nscf'] = [k_nscf, k_nscf, k_nscf]
     # In SPPP precision cutoffs are 100 and 800 for Na and 30 and 240 for Si
